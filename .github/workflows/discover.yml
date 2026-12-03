@@ -1,0 +1,43 @@
+name: Hledání nových podniků
+
+on:
+  # každé pondělí v 6:00 UTC (7:00 v zimě, 8:00 v létě)
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - id: discover
+        run: npm run discover -- --report discover-report.md
+
+      # Jedno otevřené issue se štítkem „nove-podniky“: když existuje, přidá se
+      # komentář s novým reportem, jinak se založí. Bez nových podniků se nic neděje.
+      - if: steps.discover.outputs.new_count != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create nove-podniky --color FBCA04 \
+            --description "Nové podniky v Lesné k posouzení" --force
+          issue=$(gh issue list --label nove-podniky --state open \
+            --json number --jq '.[0].number')
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --body-file discover-report.md
+          else
+            gh issue create --label nove-podniky \
+              --title "Nové podniky v Lesné k posouzení" \
+              --body-file discover-report.md
+          fi
