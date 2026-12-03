@@ -88,7 +88,6 @@ which is carried between GitHub Actions runs via `actions/cache`. The result: hu
 of dishes a week for a fraction of the free quota. If DeepL fails, the menu is saved
 in Czech – a translation problem never takes the site down.
 
-
 ### Design and accessibility
 
 - Tailwind v4 with a custom `@theme` (wood, chalk, brass), Caveat + Lora fonts.
@@ -126,17 +125,16 @@ permission is enough). Without a key, new dishes stay in Czech.
 
 ### Scripts
 
-| Command            | What it does                                                               |
-| ------------------ | -------------------------------------------------------------------------- |
-| `npm run dev`      | dev server with hot reload                                                 |
+| Command            | What it does                                                                 |
+| ------------------ | ---------------------------------------------------------------------------- |
+| `npm run dev`      | dev server with hot reload                                                   |
 | `npm run menus`    | processes all menus (+ translation if a key is set) into `public/menus.json` |
-| `npm run discover` | searches for new restaurants in Lesná and their lunch menus                |
-| `npm test`         | tests in watch mode                                                        |
-| `npm run check`    | lint + format + tests + build – the same as CI                             |
-| `npm run build`    | type check + production build into `dist/`                                 |
-| `npm run preview`  | serves the finished build from `dist/`                                     |
-| `npm run format`   | formats the code (Prettier)                                                |
-
+| `npm run discover` | searches for new restaurants in Lesná and their lunch menus                  |
+| `npm test`         | tests in watch mode                                                          |
+| `npm run check`    | lint + format + tests + build – the same as CI                               |
+| `npm run build`    | type check + production build into `dist/`                                   |
+| `npm run preview`  | serves the finished build from `dist/`                                       |
+| `npm run format`   | formats the code (Prettier)                                                  |
 
 ## Deployment (one-time setup)
 
