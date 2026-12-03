@@ -13,6 +13,8 @@
   --color-chalk: #f3efe4;
   --color-chalk-dim: #bdb8aa;
   --color-brass: #e0ab4a;
+  /* podklad avatarů – kresby Notionists jsou černé linky */
+  --color-paper: #efe6d2;
 }
 
 @layer base {
@@ -130,6 +132,44 @@
     text-shadow: 0 0 14px rgb(243 239 228 / 0.35);
   }
 
+  /* formulářové prvky a tlačítka v oknech */
+  .field {
+    @apply bg-wood-dark/70 border-brass/40 text-chalk focus:border-brass w-full rounded-md border px-3 py-2 outline-none;
+  }
+  .btn-brass {
+    @apply bg-brass text-wood-dark rounded-full px-5 py-2 font-semibold transition hover:brightness-110 disabled:opacity-60;
+  }
+  .btn-ghost {
+    @apply text-chalk-dim hover:text-chalk rounded-full px-4 py-2 text-sm;
+  }
+
+  /* kulatý mosazný rámeček avataru (medailonek) */
+  .medal {
+    border-radius: 9999px;
+    padding: 2px;
+    background: linear-gradient(
+      160deg,
+      #f5cf7a,
+      var(--color-brass) 45%,
+      #8a5d1c
+    );
+    box-shadow: 0 3px 6px rgb(0 0 0 / 0.55);
+  }
+  .medal-chalk {
+    background: linear-gradient(160deg, #fff, var(--color-chalk) 50%, #9d988b);
+  }
+
+  /* postavičky „Jdu sem“ vykouknou zpoza rámu */
+  .goer {
+    animation: goer-peek 450ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  @keyframes goer-peek {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
+  }
+
   /* odkazy pod názvem (adresa, web) jako malé štítky */
   .chip {
     display: inline-flex;
@@ -151,6 +191,9 @@
     .chalkboard,
     .chalkboard:hover {
       translate: none;
+    }
+    .goer {
+      animation: none;
     }
   }
 }

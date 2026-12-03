@@ -63,10 +63,14 @@ export function RestaurantCard({
   return (
     <article
       onClick={handleCardClick}
-      className={`chalkboard border-wood hover:border-wood-light text-chalk rounded-xl border-[10px] p-5 sm:p-6 ${
+      // relative: kotva pro postavičky nad rámem; isolate: jejich z-index
+      // zůstane uvnitř karty (nepřekryjí lepivou hlavičku stránky)
+      className={`chalkboard border-wood hover:border-wood-light text-chalk relative isolate rounded-xl border-[10px] p-5 sm:p-6 ${
         canJoin ? 'cursor-pointer' : ''
       }`}
     >
+      <LunchGoers plans={goers} myUid={myPlan?.uid} />
+
       <header className="border-chalk/20 mb-4 border-b pb-3">
         <div className="flex items-start justify-between gap-3">
           <h3 className="chalk-title font-chalk text-4xl leading-none font-bold">
@@ -118,12 +122,12 @@ export function RestaurantCard({
             </span>
           </a>
         </p>
-        <LunchGoers plans={goers} myUid={myPlan?.uid} />
       </header>
 
       {dialogOpen && (
         <JoinDialog
           restaurantName={restaurant.name}
+          profile={lunch.profile}
           initialTime={goingHere ? myPlan.time : undefined}
           alreadyGoing={goingHere}
           movingFrom={movingFrom}

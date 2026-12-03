@@ -1,10 +1,5 @@
 import { expect, test } from 'vitest'
-import {
-  defaultLunchTime,
-  groupByTime,
-  initials,
-  LUNCH_TIMES,
-} from './lunch.ts'
+import { defaultLunchTime, groupByTime, LUNCH_TIMES } from './lunch.ts'
 
 const at = (h: number, m: number) => new Date(2026, 11, 3, h, m)
 
@@ -21,18 +16,13 @@ test('předvybraný čas: nejdřív 11:30, jinak nejbližší čtvrthodina za 10
   expect(defaultLunchTime(at(15, 0))).toBe('13:30')
 })
 
-test('iniciály', () => {
-  expect(initials('Dana Nováková')).toBe('DN')
-  expect(initials('  petr ')).toBe('P')
-  expect(initials('Jan Amos Komenský')).toBe('JA')
-})
-
 test('seskupení podle času, jména abecedně', () => {
   const plan = (name: string, time: string) => ({
     uid: name,
     name,
     restaurantId: 'dukat',
     time,
+    avatar: null,
   })
   const groups = groupByTime([
     plan('Petr', '12:15'),

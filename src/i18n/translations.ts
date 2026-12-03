@@ -30,6 +30,12 @@ const cs = {
   notGoing: 'Nakonec nejdu',
   saveError: 'Nepodařilo se uložit, zkus to prosím znovu.',
   moveNote: (from: string) => `Tvůj plán v podniku ${from} se přesune sem.`,
+  save: 'Uložit',
+  goingAs: 'Jdeš jako',
+  profileTitle: 'Můj profil',
+  chooseAvatar: 'Vyber si obrázek',
+  avatarsMale: 'Pánské',
+  avatarsFemale: 'Dámské',
   /** Názvy sekcí z dat (data jsou česky, tady jen identita). */
   sections: {} as Record<string, string>,
   /** Texty místo ceny („v ceně“…). */
@@ -91,6 +97,12 @@ const en: Translations = {
   notGoing: 'Not going after all',
   saveError: 'Could not save, please try again.',
   moveNote: (from) => `Your plan at ${from} will move here.`,
+  save: 'Save',
+  goingAs: 'Going as',
+  profileTitle: 'My profile',
+  chooseAvatar: 'Pick a picture',
+  avatarsMale: 'Men',
+  avatarsFemale: 'Women',
   sections: {
     Polévka: 'Soup',
     Předkrm: 'Starter',

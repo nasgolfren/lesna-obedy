@@ -1,11 +1,14 @@
-import { useEffect, useId, useState, type FormEvent } from 'react'
-import { createPortal } from 'react-dom'
-import { useLocalStorage } from '../hooks/useLocalStorage.ts'
+import { useId, useState, type FormEvent } from 'react'
 import { useI18n } from '../i18n/useI18n.ts'
 import { defaultLunchTime, LUNCH_TIMES } from '../lib/lunch.ts'
+import type { Profile } from '../lib/lunchPlans.ts'
+import { Avatar } from './Avatar.tsx'
+import { Modal } from './Modal.tsx'
 
 interface Props {
   restaurantName: string
+  /** Můj profil – předvyplní jméno a ukáže avatar. */
+  profile: Profile | null
   /** Čas mého plánu; bez něj se předvybere nejbližší rozumný čas. */
   initialTime: string | undefined
   /** Už sem jdu → nabídnout „Nakonec nejdu“. */
@@ -17,9 +20,10 @@ interface Props {
   onClose: () => void
 }
 
-/** Lehký modal „Jdu sem“: jméno (pamatuje si ho) + čas → Potvrdit. */
+/** Okno „Jdu sem“: (můj avatar +) jméno + čas → Potvrdit. */
 export function JoinDialog({
   restaurantName,
+  profile,
   initialTime,
   alreadyGoing,
   movingFrom,
@@ -28,8 +32,9 @@ export function JoinDialog({
   onClose,
 }: Props) {
   const { t } = useI18n()
-  const [savedName, setSavedName] = useLocalStorage('lunchName', '')
-  const [name, setName] = useState(savedName)
+  // Jméno se ptáme jen poprvé – jakmile je v profilu, okno chce jen čas.
+  const knownName = profile?.name.trim() || null
+  const [name, setName] = useState('')
   // „lazy init“: aktuální čas se zjistí jen jednou, při otevření okna
   const [time, setTime] = useState(
     () => initialTime ?? defaultLunchTime(new Date()),
@@ -37,22 +42,6 @@ export function JoinDialog({
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   const titleId = useId()
-
-  // Esc zavře okno
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
-
-  // Stránka pod oknem se nedá posouvat; po zavření se vrátí původní stav.
-  useEffect(() => {
-    const previous = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = previous
-    }
-  }, [])
 
   async function run(action: () => Promise<void>) {
     setBusy(true)
@@ -69,36 +58,14 @@ export function JoinDialog({
 
   function submit(e: FormEvent) {
     e.preventDefault()
-    const trimmed = name.trim()
-    if (!trimmed) return
-    setSavedName(trimmed)
-    void run(() => onConfirm(time, trimmed))
+    const finalName = knownName ?? name.trim()
+    if (!finalName) return
+    void run(() => onConfirm(time, finalName))
   }
 
-  const field =
-    'bg-wood-dark/70 border-brass/40 text-chalk focus:border-brass w-full rounded-md border px-3 py-2 outline-none'
-
-  // Portal: okno se vykreslí přímo do <body>, ne do karty. Karta se při hoveru
-  // posouvá (transform) a `position: fixed` by se pak vztahovalo k ní, ne k oknu
-  // prohlížeče – okno by nebylo uprostřed, nepřekrylo ostatní karty a blikalo.
-  return createPortal(
-    <div
-      className="fixed inset-0 z-50 grid cursor-default place-items-center bg-black/60 p-4 backdrop-blur-[2px]"
-      onClick={(e) => {
-        // React události bublají i z portalu do komponent nad ním (do karty) –
-        // bez stopPropagation by klik vedle okno zavřel a karta ho hned otevřela
-        e.stopPropagation()
-        onClose()
-      }}
-    >
-      <form
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        onSubmit={submit}
-        onClick={(e) => e.stopPropagation()}
-        className="wood rivets text-chalk w-full max-w-sm rounded-xl p-6 shadow-[0_20px_40px_rgb(0_0_0/0.6)]"
-      >
+  return (
+    <Modal labelledBy={titleId} onClose={onClose}>
+      <form onSubmit={submit}>
         <h2 id={titleId} className="font-chalk text-4xl leading-none font-bold">
           {t.joinTitle}
         </h2>
@@ -106,23 +73,37 @@ export function JoinDialog({
           {restaurantName}
         </p>
 
-        <label className="mt-5 block text-sm">
-          {t.yourName}
-          <input
-            className={`${field} mt-1`}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            maxLength={30}
-            required
-            autoFocus={!savedName}
-            autoComplete="given-name"
-          />
-        </label>
+        {knownName ? (
+          // známe tě → jen pro kontrolu, kdo jde
+          <div className="bg-wood-dark/50 mt-5 flex items-center gap-3 rounded-lg p-2 pr-4">
+            <Avatar id={profile?.avatar} className="h-10 w-10" ring="chalk" />
+            <span className="text-chalk-dim text-sm">
+              {t.goingAs} <b className="text-chalk">{knownName}</b>
+            </span>
+          </div>
+        ) : (
+          // poprvé → zeptat se na jméno (uloží se do profilu)
+          <div className="mt-5 flex items-end gap-3">
+            <Avatar id={profile?.avatar} className="h-12 w-12" ring="chalk" />
+            <label className="block flex-1 text-sm">
+              {t.yourName}
+              <input
+                className="field mt-1"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                maxLength={30}
+                required
+                autoFocus
+                autoComplete="given-name"
+              />
+            </label>
+          </div>
+        )}
 
         <label className="mt-3 block text-sm">
           {t.time}
           <select
-            className={`${field} mt-1`}
+            className="field mt-1"
             value={time}
             onChange={(e) => setTime(e.target.value)}
           >
@@ -156,24 +137,19 @@ export function JoinDialog({
               {t.notGoing}
             </button>
           )}
-          <button
-            type="button"
-            onClick={onClose}
-            className="text-chalk-dim hover:text-chalk rounded-full px-4 py-2 text-sm"
-          >
+          <button type="button" onClick={onClose} className="btn-ghost">
             {t.cancel}
           </button>
           <button
             type="submit"
             disabled={busy}
-            autoFocus={!!savedName}
-            className="bg-brass text-wood-dark rounded-full px-5 py-2 font-semibold transition hover:brightness-110 disabled:opacity-60"
+            autoFocus={!!knownName}
+            className="btn-brass"
           >
             {t.confirm}
           </button>
         </div>
       </form>
-    </div>,
-    document.body,
+    </Modal>
   )
 }

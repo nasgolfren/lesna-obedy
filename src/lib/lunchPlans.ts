@@ -36,6 +36,14 @@ export interface LunchPlan {
   restaurantId: string
   /** „11:45“ */
   time: string
+  /** ID avataru („m07“), nebo null = výchozí ikonka */
+  avatar: string | null
+}
+
+/** Profil zařízení: profiles/{uid} → { name, avatar, updatedAt } */
+export interface Profile {
+  name: string
+  avatar: string | null
 }
 
 type Unsubscribe = () => void
@@ -73,6 +81,7 @@ export function watchPlans(
             name: String(data.name),
             restaurantId: String(data.restaurantId),
             time: String(data.time),
+            avatar: typeof data.avatar === 'string' ? data.avatar : null,
           }
         }),
       ),
@@ -93,4 +102,34 @@ export function savePlan(
 
 export function removePlan(date: string, uid: string): Promise<void> {
   return deleteDoc(doc(db, 'plans', date, 'people', uid))
+}
+
+/** Živý odběr vlastního profilu (null = ještě žádný není). */
+export function watchProfile(
+  uid: string,
+  onProfile: (profile: Profile | null) => void,
+  onError: OnError,
+): Unsubscribe {
+  return onSnapshot(
+    doc(db, 'profiles', uid),
+    (snapshot) => {
+      const data = snapshot.data()
+      onProfile(
+        data
+          ? {
+              name: String(data.name),
+              avatar: typeof data.avatar === 'string' ? data.avatar : null,
+            }
+          : null,
+      )
+    },
+    onError,
+  )
+}
+
+export function saveProfile(uid: string, profile: Profile): Promise<void> {
+  return setDoc(doc(db, 'profiles', uid), {
+    ...profile,
+    updatedAt: serverTimestamp(),
+  })
 }

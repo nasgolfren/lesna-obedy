@@ -5,13 +5,16 @@ import App from './App'
 import { LanguageProvider } from './i18n/LanguageProvider'
 import type { MenusFile } from './data/types'
 import { todayIso } from './lib/dates'
-import type { LunchPlan } from './lib/lunchPlans'
+import type { LunchPlan, Profile } from './lib/lunchPlans'
 
-// Falešný Firebase: zařízení má uid „me“, plány jsou v `firebase.plans`.
+// Falešný Firebase: zařízení má uid „me“, plány jsou v `firebase.plans`,
+// profil v `firebase.profile`.
 const firebase = vi.hoisted(() => ({
   plans: [] as LunchPlan[],
+  profile: null as Profile | null,
   savePlan: vi.fn(async () => {}),
   removePlan: vi.fn(async () => {}),
+  saveProfile: vi.fn(async () => {}),
 }))
 vi.mock('./lib/lunchPlans.ts', () => ({
   watchUser: (onUser: (uid: string) => void) => {
@@ -22,8 +25,13 @@ vi.mock('./lib/lunchPlans.ts', () => ({
     onPlans(firebase.plans)
     return () => {}
   },
+  watchProfile: (_uid: string, onProfile: (p: Profile | null) => void) => {
+    onProfile(firebase.profile)
+    return () => {}
+  },
   savePlan: firebase.savePlan,
   removePlan: firebase.removePlan,
+  saveProfile: firebase.saveProfile,
 }))
 
 const today = todayIso()
@@ -61,7 +69,9 @@ afterEach(() => {
   vi.unstubAllGlobals()
   localStorage.clear()
   firebase.plans = []
+  firebase.profile = null
   firebase.savePlan.mockClear()
+  firebase.saveProfile.mockClear()
 })
 
 const renderApp = () => {
@@ -83,14 +93,22 @@ const dukatCard = async () =>
 
 test('u restaurace ukáže, kdo tam jde a v kolik', async () => {
   firebase.plans = [
-    { uid: 'u2', name: 'Dana Nováková', restaurantId: 'dukat', time: '11:45' },
+    {
+      uid: 'u2',
+      name: 'Dana Nováková',
+      restaurantId: 'dukat',
+      time: '11:45',
+      avatar: 'f03',
+    },
   ]
   renderApp()
 
   const card = await dukatCard()
-  expect(within(card).getByText('Dana Nováková')).toBeTruthy()
-  expect(within(card).getByText('DN')).toBeTruthy()
-  expect(within(card).getByText(/11:45/)).toBeTruthy()
+  // postavička s jmenovkou „Dana 11:45“, celé jméno v tooltipu
+  const goers = within(card).getByRole('list', { name: 'Kdo sem dnes jde' })
+  expect(within(goers).getByTitle('Dana Nováková · 11:45')).toBeTruthy()
+  expect(within(goers).getByText('Dana')).toBeTruthy()
+  expect(within(goers).getByText('11:45')).toBeTruthy()
 })
 
 test('„Jdu sem“ → jméno a čas → Potvrdit uloží plán', async () => {
@@ -112,9 +130,68 @@ test('„Jdu sem“ → jméno a čas → Potvrdit uloží plán', async () => {
     name: 'Petr',
     restaurantId: 'dukat',
     time: '12:15',
+    avatar: null,
+  })
+  // první zadané jméno se uloží i do profilu
+  expect(firebase.saveProfile).toHaveBeenCalledWith('me', {
+    name: 'Petr',
+    avatar: null,
   })
   expect(screen.queryByRole('dialog')).toBeNull()
-  expect(localStorage.getItem('lunchName')).toBe('"Petr"')
+})
+
+test('se jménem v profilu se „Jdu sem“ ptá jen na čas', async () => {
+  firebase.profile = { name: 'Dana', avatar: 'f07' }
+  renderApp()
+  const card = await dukatCard()
+
+  await userEvent.click(within(card).getByRole('button', { name: /Jdu sem/ }))
+  const dialog = screen.getByRole('dialog', { name: 'Jdu na oběd' })
+  expect(within(dialog).queryByLabelText('Tvoje jméno')).toBeNull()
+  expect(within(dialog).getByText('Dana')).toBeTruthy()
+
+  await userEvent.selectOptions(
+    within(dialog).getByLabelText('V kolik'),
+    '11:30',
+  )
+  await userEvent.click(
+    within(dialog).getByRole('button', { name: 'Potvrdit' }),
+  )
+
+  expect(firebase.savePlan).toHaveBeenCalledWith(today, 'me', {
+    name: 'Dana',
+    restaurantId: 'dukat',
+    time: '11:30',
+    avatar: 'f07',
+  })
+  // profil se nemění – jméno je stejné
+  expect(firebase.saveProfile).not.toHaveBeenCalled()
+})
+
+test('profil: jméno + dámský avatar → Uložit', async () => {
+  firebase.profile = { name: 'Dana', avatar: null }
+  renderApp()
+
+  await userEvent.click(
+    await screen.findByRole('button', { name: 'Můj profil: Dana' }),
+  )
+  const dialog = screen.getByRole('dialog', { name: 'Můj profil' })
+  const nameInput = within(dialog).getByLabelText('Tvoje jméno')
+  await userEvent.clear(nameInput)
+  await userEvent.type(nameInput, 'Dana N.')
+  await userEvent.click(within(dialog).getByRole('radio', { name: 'Dámské' }))
+  await userEvent.click(within(dialog).getByRole('radio', { name: 'f07' }))
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Uložit' }))
+
+  expect(firebase.saveProfile).toHaveBeenCalledWith('me', {
+    name: 'Dana N.',
+    avatar: 'f07',
+  })
+  expect(screen.queryByRole('dialog')).toBeNull()
+  // hlavička ukáže nový profil hned, bez čekání na databázi
+  expect(
+    screen.getByRole('button', { name: 'Můj profil: Dana N.' }),
+  ).toBeTruthy()
 })
 
 test('ukáže dnešní menu a po přepnutí celý týden', async () => {

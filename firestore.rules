@@ -1,36 +1,54 @@
 rules_version = '2';
 
-// Pravidla databáze pro „Jdu sem“ (src/lib/lunchPlans.ts).
-// Vlož do Firebase konzole: Databases & Storage → Firestore → záložka Rules → Publish.
 service cloud.firestore {
   match /databases/{database}/documents {
 
     // plans/{YYYY-MM-DD}/people/{uid}
     match /plans/{date}/people/{uid} {
-      // vidět plány smí každé přihlášené (i anonymní) zařízení
       allow read: if request.auth != null;
 
-      // zrušit smí jen svůj vlastní plán
       allow delete: if isOwner(uid);
 
-      // zapsat smí jen svůj vlastní plán a jen ve správném tvaru
       allow create, update: if isOwner(uid)
         && date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
         && validPlan(request.resource.data);
     }
 
-    // všechno ostatní je zamčené
+    match /profiles/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && validProfile(request.resource.data);
+    }
+
   }
 
   function isOwner(uid) {
     return request.auth != null && request.auth.uid == uid;
   }
 
+  function validName(name) {
+    return name is string && name.size() >= 1 && name.size() <= 30;
+  }
+
+  function validAvatar(data) {
+    return !('avatar' in data) || data.avatar == null
+      || (data.avatar is string
+          && data.avatar.matches('^[mf](0[1-9]|[1-9][0-9]|100)$'));
+  }
+
   function validPlan(plan) {
-    return plan.keys().hasOnly(['name', 'restaurantId', 'time', 'updatedAt'])
-      && plan.name is string && plan.name.size() >= 1 && plan.name.size() <= 30
+    return plan.keys().hasOnly(['name', 'restaurantId', 'time', 'avatar', 'updatedAt'])
+      && validName(plan.name)
       && plan.restaurantId is string && plan.restaurantId.matches('^[a-z0-9-]{1,40}$')
       && plan.time is string && plan.time.matches('^(1[0-9]|2[0-3]|[0-9]):[0-5][0-9]$')
+      && validAvatar(plan)
       && plan.updatedAt == request.time;
+  }
+
+  function validProfile(profile) {
+    return profile.keys().hasOnly(['name', 'avatar', 'updatedAt'])
+      && validName(profile.name)
+      && validAvatar(profile)
+      && profile.updatedAt == request.time;
   }
 }

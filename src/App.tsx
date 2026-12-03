@@ -1,5 +1,6 @@
 import { BrassRule, Emblem } from './components/HeaderDecor.tsx'
 import { LanguageToggle } from './components/LanguageToggle.tsx'
+import { ProfileButton } from './components/ProfileButton.tsx'
 import { RestaurantCard } from './components/RestaurantCard.tsx'
 import { ViewToggle, type View } from './components/ViewToggle.tsx'
 import { restaurants } from './data/restaurants.ts'
@@ -48,6 +49,7 @@ function App() {
             <div className="flex flex-wrap items-center gap-3">
               <ViewToggle value={view} onChange={setView} />
               <LanguageToggle />
+              <ProfileButton lunch={lunch} />
             </div>
           </div>
         </div>
@@ -69,7 +71,8 @@ function App() {
         )}
 
         {menus.status === 'ready' && (
-          <div className="grid gap-8 lg:grid-cols-2">
+          // pt + větší mezera mezi řádky = místo pro postavičky nad rámem karet
+          <div className="grid gap-x-8 gap-y-20 pt-12 lg:grid-cols-2">
             {restaurants.map((restaurant) => (
               <RestaurantCard
                 key={restaurant.id}
