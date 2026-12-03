@@ -16,6 +16,17 @@
 }
 
 @layer base {
+  /* Tailwind v4 nechává tlačítkům výchozí šipku – všechno klikatelné má mít ručičku */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+
   body {
     @apply bg-wood-dark text-chalk font-serif antialiased;
     /* tmavé dřevěné obložení */

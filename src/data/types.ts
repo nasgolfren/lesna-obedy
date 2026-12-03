@@ -3,7 +3,10 @@
  * + parser ve scripts/sources/ + řádek v mapě ve scripts/fetch-menus.ts.
  */
 export type MenuSource =
-  { type: 'lepsimenu'; slug: string } | { type: 'vyhlidka'; url: string }
+  | { type: 'lepsimenu'; slug: string }
+  | { type: 'vyhlidka'; url: string }
+  /** Restaurace Globus – stránka „nabídka“ dané pobočky na globus.cz */
+  | { type: 'globus'; url: string }
 
 /** Statická konfigurace podniku (src/data/restaurants.ts). */
 export interface Restaurant {

@@ -1,6 +1,11 @@
+import { useState, type MouseEvent } from 'react'
+import { restaurants } from '../data/restaurants.ts'
 import type { Restaurant, RestaurantMenu } from '../data/types.ts'
+import type { LunchPlans } from '../hooks/useLunchPlans.ts'
 import { useI18n } from '../i18n/useI18n.ts'
 import { DayMenu } from './DayMenu.tsx'
+import { JoinDialog } from './JoinDialog.tsx'
+import { LunchGoers } from './LunchGoers.tsx'
 import type { View } from './ViewToggle.tsx'
 
 interface Props {
@@ -8,6 +13,7 @@ interface Props {
   menu: RestaurantMenu | undefined
   view: View
   today: string
+  lunch: LunchPlans
 }
 
 /**
@@ -25,16 +31,62 @@ function walkingRouteUrl(address: string, lang: string): string {
 }
 
 /** Křídová tabule v dřevěném rámu s menu jednoho podniku. */
-export function RestaurantCard({ restaurant, menu, view, today }: Props) {
+export function RestaurantCard({
+  restaurant,
+  menu,
+  view,
+  today,
+  lunch,
+}: Props) {
   const weekDays = (menu?.days ?? []).filter((d) => d.sections.length > 0)
   const { lang, t } = useI18n()
+  const [dialogOpen, setDialogOpen] = useState(false)
+
+  const { myPlan } = lunch
+  const goingHere = myPlan?.restaurantId === restaurant.id
+  const goers = lunch.plans.filter((p) => p.restaurantId === restaurant.id)
+  const movingFrom =
+    myPlan && !goingHere
+      ? restaurants.find((r) => r.id === myPlan.restaurantId)?.name
+      : undefined
+
+  const canJoin = lunch.status === 'ready'
+
+  /** Klik kamkoli na kartu = „Jdu sem“ (kromě odkazů, tlačítek a označování textu). */
+  function handleCardClick(e: MouseEvent<HTMLElement>) {
+    if (!canJoin) return
+    if ((e.target as HTMLElement).closest('a, button')) return
+    if (window.getSelection()?.toString()) return
+    setDialogOpen(true)
+  }
 
   return (
-    <article className="chalkboard border-wood hover:border-wood-light text-chalk rounded-xl border-[10px] p-5 sm:p-6">
+    <article
+      onClick={handleCardClick}
+      className={`chalkboard border-wood hover:border-wood-light text-chalk rounded-xl border-[10px] p-5 sm:p-6 ${
+        canJoin ? 'cursor-pointer' : ''
+      }`}
+    >
       <header className="border-chalk/20 mb-4 border-b pb-3">
-        <h3 className="chalk-title font-chalk text-4xl leading-none font-bold">
-          {restaurant.name}
-        </h3>
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="chalk-title font-chalk text-4xl leading-none font-bold">
+            {restaurant.name}
+          </h3>
+          {canJoin && (
+            <button
+              type="button"
+              onClick={() => setDialogOpen(true)}
+              aria-pressed={goingHere}
+              className={`shrink-0 rounded-full border px-3 py-1 text-sm font-semibold whitespace-nowrap transition-colors duration-200 ${
+                goingHere
+                  ? 'bg-brass border-brass text-wood-dark hover:brightness-110'
+                  : 'border-brass/60 text-brass hover:bg-brass hover:text-wood-dark'
+              }`}
+            >
+              {goingHere ? `✓ ${t.goHere}` : `🍽 ${t.goHere}`}
+            </button>
+          )}
+        </div>
         <p className="text-chalk-dim mt-2 flex flex-wrap justify-between gap-x-3 text-sm">
           <a
             className="chip group/link"
@@ -66,7 +118,20 @@ export function RestaurantCard({ restaurant, menu, view, today }: Props) {
             </span>
           </a>
         </p>
+        <LunchGoers plans={goers} myUid={myPlan?.uid} />
       </header>
+
+      {dialogOpen && (
+        <JoinDialog
+          restaurantName={restaurant.name}
+          initialTime={goingHere ? myPlan.time : undefined}
+          alreadyGoing={goingHere}
+          movingFrom={movingFrom}
+          onConfirm={(time, name) => lunch.join(restaurant.id, time, name)}
+          onLeave={lunch.leave}
+          onClose={() => setDialogOpen(false)}
+        />
+      )}
 
       {menu?.error ? (
         <p className="text-chalk-dim">{t.restaurantError}</p>

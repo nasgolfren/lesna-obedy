@@ -24,10 +24,7 @@ export function DayMenu({ day }: Props) {
           )}
           <ul className="-mx-2 space-y-0.5">
             {section.items.map((item, j) => (
-              <li
-                key={j}
-                className="group/item hover:bg-chalk/[0.07] flex items-baseline gap-2 rounded-md px-2 py-0.5 transition-colors duration-200"
-              >
+              <li key={j} className="flex items-baseline gap-2 px-2 py-0.5">
                 {lang === 'en' && item.nameEn ? (
                   // anglicky, původní český název jako tooltip
                   <span title={item.name}>{item.nameEn}</span>
@@ -37,9 +34,9 @@ export function DayMenu({ day }: Props) {
                 {/* tečkovaná „vodicí“ čára jako na jídelním lístku */}
                 <span
                   aria-hidden
-                  className="border-chalk/25 group-hover/item:border-brass/60 min-w-6 flex-1 translate-y-[-0.25em] border-b-2 border-dotted transition-colors duration-200"
+                  className="border-chalk/25 min-w-6 flex-1 translate-y-[-0.25em] border-b-2 border-dotted"
                 />
-                <span className="text-chalk group-hover/item:text-brass font-semibold whitespace-nowrap transition-colors duration-200">
+                <span className="text-chalk font-semibold whitespace-nowrap">
                   {item.price === null
                     ? (t.priceTexts[item.priceText] ?? item.priceText)
                     : `${item.price} Kč`}

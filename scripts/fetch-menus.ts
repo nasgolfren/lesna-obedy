@@ -14,6 +14,7 @@ import type {
   RestaurantMenu,
 } from '../src/data/types.ts'
 import { htmlToLines } from './html.ts'
+import { parseGlobus } from './sources/globus.ts'
 import { parseMenuDays } from './sources/lepsimenu.ts'
 import { parseVyhlidka } from './sources/vyhlidka.ts'
 import { loadCache, saveCache, translateMissing } from './translate.ts'
@@ -27,20 +28,27 @@ try {
 
 const OUT_FILE = new URL('../public/menus.json', import.meta.url)
 
-/** Pro každý typ zdroje: odkud stáhnout HTML a jak ho rozparsovat. */
+/**
+ * Pro každý typ zdroje: odkud stáhnout HTML a jak ho rozparsovat.
+ * Textové weby se čtou po řádcích (htmlToLines), Globus z dat vložených v HTML.
+ */
 const SOURCES: {
   [T in MenuSource['type']]: {
     url: (source: Extract<MenuSource, { type: T }>) => string
-    parse: (lines: string[]) => MenuDay[]
+    parse: (html: string) => MenuDay[]
   }
 } = {
   lepsimenu: {
     url: (s) => `https://www.lepsimenu.cz/r/${s.slug}`,
-    parse: parseMenuDays,
+    parse: (html) => parseMenuDays(htmlToLines(html)),
   },
   vyhlidka: {
     url: (s) => s.url,
-    parse: parseVyhlidka,
+    parse: (html) => parseVyhlidka(htmlToLines(html)),
+  },
+  globus: {
+    url: (s) => s.url,
+    parse: parseGlobus,
   },
 }
 
@@ -48,7 +56,7 @@ function sourceFor(source: MenuSource) {
   // TypeScript neumí zúžit generickou mapu podle `type`, proto přetypování.
   const handler = SOURCES[source.type] as {
     url: (s: MenuSource) => string
-    parse: (lines: string[]) => MenuDay[]
+    parse: (html: string) => MenuDay[]
   }
   return { url: handler.url(source), parse: handler.parse }
 }
@@ -61,7 +69,7 @@ async function fetchMenu(restaurant: Restaurant): Promise<RestaurantMenu> {
     })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
 
-    const days = parse(htmlToLines(await res.text()))
+    const days = parse(await res.text())
     if (days.length === 0) {
       throw new Error('nenalezeny žádné dny – změnila se struktura stránky?')
     }

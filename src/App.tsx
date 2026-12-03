@@ -4,6 +4,7 @@ import { RestaurantCard } from './components/RestaurantCard.tsx'
 import { ViewToggle, type View } from './components/ViewToggle.tsx'
 import { restaurants } from './data/restaurants.ts'
 import { useLocalStorage } from './hooks/useLocalStorage.ts'
+import { useLunchPlans } from './hooks/useLunchPlans.ts'
 import { useMenus } from './hooks/useMenus.ts'
 import { useNow } from './hooks/useNow.ts'
 import { minutesSince } from './i18n/translations.ts'
@@ -16,6 +17,8 @@ function App() {
   const now = useNow()
   const today = todayIso(now)
   const { t } = useI18n()
+  // jeden živý odběr „kdo jde kam“ pro celou stránku
+  const lunch = useLunchPlans(today)
 
   return (
     <div className="min-h-screen">
@@ -76,6 +79,7 @@ function App() {
                 )}
                 view={view}
                 today={today}
+                lunch={lunch}
               />
             ))}
           </div>

@@ -64,4 +64,16 @@ export const restaurants: Restaurant[] = [
       url: 'https://www.restaurace-brno.cz/poledni-menu',
     },
   },
+  {
+    // není přímo v Lesné (Ivanovice), ale kolegové tam chodí
+    id: 'globus',
+    name: 'Restaurace Globus',
+    address: 'Hradecká 40',
+    web: 'https://www.globus.cz/brno/sluzby/restaurace',
+    menuUrl: 'https://www.globus.cz/brno/sluzby/restaurace/nabidka',
+    source: {
+      type: 'globus',
+      url: 'https://www.globus.cz/brno/sluzby/restaurace/nabidka',
+    },
+  },
 ]

@@ -19,6 +19,17 @@ const cs = {
   directionsTitle: 'Trasa pěšky z místa, kde právě jsi',
   restaurantError: 'Menu se nepodařilo načíst – mrkni přímo na web podniku.',
   noMenu: 'Dnes se nevaří menu.',
+  // „Jdu sem“ – kdo jde kam na oběd
+  goHere: 'Jdu sem',
+  goersLabel: 'Kdo sem dnes jde',
+  joinTitle: 'Jdu na oběd',
+  yourName: 'Tvoje jméno',
+  time: 'V kolik',
+  confirm: 'Potvrdit',
+  cancel: 'Zrušit',
+  notGoing: 'Nakonec nejdu',
+  saveError: 'Nepodařilo se uložit, zkus to prosím znovu.',
+  moveNote: (from: string) => `Tvůj plán v podniku ${from} se přesune sem.`,
   /** Názvy sekcí z dat (data jsou česky, tady jen identita). */
   sections: {} as Record<string, string>,
   /** Texty místo ceny („v ceně“…). */
@@ -70,6 +81,16 @@ const en: Translations = {
   restaurantError:
     'Could not load the menu – please check the restaurant’s website.',
   noMenu: 'No lunch menu today.',
+  goHere: 'I’m going',
+  goersLabel: 'Who is going here today',
+  joinTitle: 'Lunch plan',
+  yourName: 'Your name',
+  time: 'Time',
+  confirm: 'Confirm',
+  cancel: 'Cancel',
+  notGoing: 'Not going after all',
+  saveError: 'Could not save, please try again.',
+  moveNote: (from) => `Your plan at ${from} will move here.`,
   sections: {
     Polévka: 'Soup',
     Předkrm: 'Starter',
