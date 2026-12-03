@@ -3,9 +3,10 @@ name: Deploy na GitHub Pages
 on:
   push:
     branches: [main]
-  # Každých 15 min nonstop (cron je v UTC)
+  # Každých 15 min nonstop (cron je v UTC). Schválně mimo :00/:15/:30/:45 –
+  # v tyhle časy je GitHub nejvytíženější a plánované běhy zpožďuje/vynechává.
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 
 permissions:
