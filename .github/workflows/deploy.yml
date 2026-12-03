@@ -30,7 +30,16 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npx vitest run
+      # Cache překladů jídel: obnoví poslední verzi a na konci běhu uloží novou,
+      # takže DeepL překládá jen jídla, která ještě nikdy neviděl.
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: translations-${{ github.run_id }}
+          restore-keys: translations-
       - run: npm run menus
+        env:
+          DEEPL_API_KEY: ${{ secrets.DEEPL_API_KEY }}
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

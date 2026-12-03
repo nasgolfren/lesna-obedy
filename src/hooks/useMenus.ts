@@ -20,6 +20,8 @@ export function useMenus(): MenusState {
 
     fetch(`${import.meta.env.BASE_URL}menus.json`, {
       signal: controller.signal,
+      // menu se mění každých 15 min – vždy se zeptat serveru na čerstvou verzi
+      cache: 'no-cache',
     })
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`)

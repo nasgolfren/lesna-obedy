@@ -1,17 +1,21 @@
 import { BrassRule, Emblem } from './components/HeaderDecor.tsx'
+import { LanguageToggle } from './components/LanguageToggle.tsx'
 import { RestaurantCard } from './components/RestaurantCard.tsx'
 import { ViewToggle, type View } from './components/ViewToggle.tsx'
 import { restaurants } from './data/restaurants.ts'
 import { useLocalStorage } from './hooks/useLocalStorage.ts'
 import { useMenus } from './hooks/useMenus.ts'
 import { useNow } from './hooks/useNow.ts'
-import { formatAgo, formatDay, formatFetchedAt, todayIso } from './lib/dates.ts'
+import { minutesSince } from './i18n/translations.ts'
+import { useI18n } from './i18n/useI18n.ts'
+import { todayIso } from './lib/dates.ts'
 
 function App() {
   const menus = useMenus()
   const [view, setView] = useLocalStorage<View>('view', 'today')
   const now = useNow()
   const today = todayIso(now)
+  const { t } = useI18n()
 
   return (
     <div className="min-h-screen">
@@ -22,23 +26,26 @@ function App() {
               <Emblem className="hidden h-16 w-16 shrink-0 sm:block" />
               <div>
                 <h1 className="font-chalk text-chalk text-5xl leading-none font-bold drop-shadow">
-                  Lesná obědy
+                  {t.title}
                 </h1>
                 <p className="text-brass mt-1 text-sm tracking-widest uppercase">
-                  Polední menu · {formatDay(today)}
+                  {t.lunchMenu} · {t.formatDay(today)}
                 </p>
                 {menus.status === 'ready' && (
                   <p className="text-chalk-dim mt-1 text-xs">
                     <span aria-hidden>🕒 </span>
-                    Aktualizováno {formatFetchedAt(menus.data.fetchedAt)}{' '}
+                    {t.updated} {t.formatFetchedAt(menus.data.fetchedAt)}{' '}
                     <span className="text-chalk">
-                      ({formatAgo(menus.data.fetchedAt, now)})
+                      ({t.formatAgo(minutesSince(menus.data.fetchedAt, now))})
                     </span>
                   </p>
                 )}
               </div>
             </div>
-            <ViewToggle value={view} onChange={setView} />
+            <div className="flex flex-wrap items-center gap-3">
+              <ViewToggle value={view} onChange={setView} />
+              <LanguageToggle />
+            </div>
           </div>
         </div>
         <BrassRule />
@@ -47,13 +54,13 @@ function App() {
       <main className="mx-auto max-w-6xl px-4 py-8">
         {menus.status === 'loading' && (
           <p className="font-chalk text-chalk text-center text-3xl">
-            Píšu křídou na tabuli…
+            {t.loading}
           </p>
         )}
 
         {menus.status === 'error' && (
           <p className="text-chalk text-center">
-            Menu se nepodařilo načíst ({menus.error}). Spustil jsi{' '}
+            {t.loadError} ({menus.error}). {t.devHint}{' '}
             <code>npm run menus</code>?
           </p>
         )}

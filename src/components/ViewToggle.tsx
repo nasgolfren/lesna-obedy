@@ -1,9 +1,7 @@
-export type View = 'today' | 'week'
+import { useI18n } from '../i18n/useI18n.ts'
+import { SegmentedControl } from './SegmentedControl.tsx'
 
-const OPTIONS: { value: View; label: string }[] = [
-  { value: 'today', label: 'Dnes' },
-  { value: 'week', label: 'Celý týden' },
-]
+export type View = 'today' | 'week'
 
 interface Props {
   value: View
@@ -11,31 +9,17 @@ interface Props {
 }
 
 export function ViewToggle({ value, onChange }: Props) {
+  const { t } = useI18n()
+
   return (
-    <div
-      role="radiogroup"
-      aria-label="Zobrazení"
-      className="border-brass/70 bg-wood-dark/60 inline-flex rounded-full border-2 p-1 shadow-inner"
-    >
-      {OPTIONS.map((option) => {
-        const active = option.value === value
-        return (
-          <button
-            key={option.value}
-            type="button"
-            role="radio"
-            aria-checked={active}
-            onClick={() => onChange(option.value)}
-            className={`cursor-pointer rounded-full px-4 py-1.5 text-sm font-semibold tracking-wide transition-all duration-200 motion-safe:active:scale-95 ${
-              active
-                ? 'bg-brass text-wood-dark shadow'
-                : 'text-chalk/80 hover:bg-chalk/10 hover:text-chalk'
-            }`}
-          >
-            {option.label}
-          </button>
-        )
-      })}
-    </div>
+    <SegmentedControl
+      label={t.viewLabel}
+      value={value}
+      onChange={onChange}
+      options={[
+        { value: 'today', label: t.today },
+        { value: 'week', label: t.week },
+      ]}
+    />
   )
 }

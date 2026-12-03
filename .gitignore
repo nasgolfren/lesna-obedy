@@ -28,3 +28,7 @@ public/menus.json
 
 # generuje npm run discover -- --report
 discover-report.md
+
+# cache překladů (npm run menus) a lokální tajné klíče
+.cache/
+.env

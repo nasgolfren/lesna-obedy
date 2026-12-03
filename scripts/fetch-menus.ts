@@ -16,6 +16,14 @@ import type {
 import { htmlToLines } from './html.ts'
 import { parseMenuDays } from './sources/lepsimenu.ts'
 import { parseVyhlidka } from './sources/vyhlidka.ts'
+import { loadCache, saveCache, translateMissing } from './translate.ts'
+
+// Lokálně načte DEEPL_API_KEY ze souboru .env (když existuje).
+try {
+  process.loadEnvFile()
+} catch {
+  // .env není – na GitHubu přichází klíč ze secrets
+}
 
 const OUT_FILE = new URL('../public/menus.json', import.meta.url)
 
@@ -73,6 +81,37 @@ for (const r of results) {
       : `✓ ${r.id}: ${r.days.length} dní, ${items.length} jídel`,
   )
 }
+
+// ---- Překlad názvů jídel do angličtiny (DeepL + cache) ----
+
+const allItems = results
+  .flatMap((r) => r.days)
+  .flatMap((d) => d.sections)
+  .flatMap((s) => s.items)
+
+const cache = await loadCache()
+const apiKey = process.env.DEEPL_API_KEY
+if (!apiKey) {
+  console.log('⚠ DEEPL_API_KEY není nastaven – nová jídla zůstanou česky.')
+} else {
+  try {
+    const count = await translateMissing(
+      allItems.map((i) => i.name),
+      cache,
+      apiKey,
+    )
+    console.log(`✓ překlad: ${count} nových jídel přeloženo (DeepL)`)
+  } catch (error) {
+    // menu se uloží i bez překladů – web kvůli tomu nespadne
+    console.log(`⚠ překlad selhal: ${String(error)}`)
+  }
+}
+for (const item of allItems) {
+  if (cache[item.name]) item.nameEn = cache[item.name]
+}
+await saveCache(cache)
+const translated = allItems.filter((i) => i.nameEn).length
+console.log(`  přeloženo ${translated}/${allItems.length} jídel`)
 
 const file: MenusFile = {
   fetchedAt: new Date().toISOString(),

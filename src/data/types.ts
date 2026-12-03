@@ -19,6 +19,8 @@ export interface Restaurant {
 
 export interface MenuItem {
   name: string
+  /** Anglický překlad názvu (DeepL); chybí, když překlad není k dispozici. */
+  nameEn?: string
   /** Cena v Kč; null když je jídlo „v ceně“ nebo bez ceny. */
   price: number | null
   /** Cena tak, jak je uvedená na webu („169 Kč“, „v ceně“, „—“). */
