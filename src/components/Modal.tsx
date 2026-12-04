@@ -41,7 +41,7 @@ export function Modal({
   // relative to it, not the viewport – the dialog wouldn't be centred and would flicker.
   return createPortal(
     <div
-      className="fixed inset-0 z-50 grid cursor-default place-items-center bg-black/60 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 grid cursor-default place-items-center bg-black/60 p-3 backdrop-blur-[2px]"
       onClick={(e) => {
         // React events bubble from the portal to the components above it (the card) –
         // without stopPropagation an outside click would close the dialog and the card would reopen it
@@ -54,7 +54,7 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={labelledBy}
         onClick={(e) => e.stopPropagation()}
-        className={`wood rivets text-chalk max-h-[92vh] w-full overflow-y-auto rounded-xl p-6 shadow-[0_20px_40px_rgb(0_0_0/0.6)] ${className}`}
+        className={`wood rivets text-chalk max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-xl p-5 shadow-[0_20px_40px_rgb(0_0_0/0.6)] sm:p-6 ${className}`}
       >
         {children}
       </div>

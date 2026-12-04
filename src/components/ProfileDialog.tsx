@@ -61,8 +61,8 @@ export function ProfileDialog({ profile, onSave, onClose }: Props) {
           </label>
         </div>
 
-        <div className="mt-5 flex items-center justify-between gap-3">
-          <span className="text-sm">{t.chooseAvatar}</span>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <span className="text-sm whitespace-nowrap">{t.chooseAvatar}</span>
           <SegmentedControl
             label={t.chooseAvatar}
             value={group}
@@ -77,7 +77,7 @@ export function ProfileDialog({ profile, onSave, onClose }: Props) {
         <div
           role="radiogroup"
           aria-label={t.chooseAvatar}
-          className="bg-wood-dark/50 mt-3 grid max-h-72 grid-cols-6 gap-2 overflow-y-auto rounded-lg p-3 sm:grid-cols-8"
+          className="bg-wood-dark/50 mt-3 grid max-h-[min(18rem,30dvh)] grid-cols-[repeat(auto-fill,minmax(3rem,1fr))] gap-2 overflow-y-auto rounded-lg p-3"
         >
           {avatarIds(group).map((id) => {
             const selected = id === avatar
@@ -89,7 +89,7 @@ export function ProfileDialog({ profile, onSave, onClose }: Props) {
                 aria-checked={selected}
                 aria-label={id}
                 onClick={() => setAvatar(id)}
-                className={`grid place-items-center rounded-full transition duration-150 hover:scale-110 ${
+                className={`grid place-items-center justify-self-center rounded-full transition duration-150 hover:scale-110 ${
                   selected
                     ? 'ring-chalk scale-110 ring-2 ring-offset-2 ring-offset-transparent'
                     : ''

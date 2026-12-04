@@ -66,7 +66,7 @@ export function RestaurantCard({
       onClick={handleCardClick}
       // relative: anchor for the figures above the frame; isolate: their z-index
       // stays inside the card (they don't cover the sticky page header)
-      className={`chalkboard border-wood text-chalk relative isolate rounded-xl border-[10px] p-5 sm:p-6 ${
+      className={`chalkboard border-wood text-chalk relative isolate min-w-0 rounded-xl border-[10px] p-5 sm:p-6 ${
         canJoin ? 'cursor-pointer' : ''
       }`}
     >

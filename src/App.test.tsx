@@ -111,6 +111,15 @@ test('u restaurace ukáže, kdo tam jde a v kolik', async () => {
   )
   expect(within(goers).getByText('Dana')).toBeTruthy()
   expect(within(goers).getByText('11:45')).toBeTruthy()
+
+  // touch screens: tapping the figure opens the tooltip (and doesn't open the dialog),
+  // tapping elsewhere closes it
+  const figure = within(goers).getByRole('button')
+  await userEvent.click(figure)
+  expect(figure.getAttribute('aria-expanded')).toBe('true')
+  expect(screen.queryByRole('dialog')).toBeNull()
+  await userEvent.click(document.body)
+  expect(figure.getAttribute('aria-expanded')).toBe('false')
 })
 
 test('„Jdu sem“ → jméno a čas → Potvrdit uloží plán', async () => {
