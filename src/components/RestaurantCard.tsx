@@ -52,10 +52,11 @@ export function RestaurantCard({
 
   const canJoin = lunch.status === 'ready'
 
-  /** Clicking anywhere on the card = "Jdu sem" (except links, buttons and text selection). */
+  /** Clicking anywhere on the card = "Jdu sem" (except links, buttons, the figures and text selection). */
   function handleCardClick(e: MouseEvent<HTMLElement>) {
     if (!canJoin) return
-    if ((e.target as HTMLElement).closest('a, button')) return
+    // links, buttons and the figures above the card have their own behaviour
+    if ((e.target as HTMLElement).closest('a, button, .goers')) return
     if (window.getSelection()?.toString()) return
     setDialogOpen(true)
   }
@@ -65,7 +66,7 @@ export function RestaurantCard({
       onClick={handleCardClick}
       // relative: anchor for the figures above the frame; isolate: their z-index
       // stays inside the card (they don't cover the sticky page header)
-      className={`chalkboard border-wood hover:border-wood-light text-chalk relative isolate rounded-xl border-[10px] p-5 sm:p-6 ${
+      className={`chalkboard border-wood text-chalk relative isolate rounded-xl border-[10px] p-5 sm:p-6 ${
         canJoin ? 'cursor-pointer' : ''
       }`}
     >

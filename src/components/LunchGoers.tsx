@@ -34,20 +34,27 @@ export function LunchGoers({ plans, myUid }: Props) {
     <ul
       aria-label={t.goersLabel}
       // bottom edge 3 px below the inner edge of the frame → the name tag sits on the frame
-      className="absolute bottom-[calc(100%-3px)] left-3 flex items-end sm:left-5"
+      // goers: the card ignores hover and clicks on the figures (see index.css)
+      className="goers absolute bottom-[calc(100%-3px)] left-3 flex cursor-default items-end sm:left-5"
     >
       {shown.map((person, i) => {
         const mine = person.uid === myUid
         return (
           <li
             key={person.uid}
-            title={`${person.name} · ${person.time}`}
             // earlier time in front; hovering brings the portrait to the front
             style={{ zIndex: shown.length - i }}
-            className={`goer relative flex flex-col items-center transition-transform duration-200 hover:z-20! motion-safe:hover:-translate-y-1 ${
+            className={`goer group relative flex flex-col items-center transition-transform duration-200 hover:z-20! motion-safe:hover:-translate-y-1 ${
               i === 0 ? '' : crowded ? '-ml-3' : 'ml-1.5'
             }`}
           >
+            {/* own tooltip instead of `title`, which the browser shows only after a delay */}
+            <span
+              role="tooltip"
+              className="bg-wood-dark text-chalk border-brass/50 pointer-events-none absolute bottom-full left-1/2 mb-1 -translate-x-1/2 rounded border px-2 py-0.5 font-sans text-xs whitespace-nowrap opacity-0 shadow-[0_2px_6px_rgb(0_0_0/0.6)] group-hover:opacity-100"
+            >
+              {person.name} · {person.time}
+            </span>
             <Avatar
               id={person.avatar}
               className="h-12 w-12"

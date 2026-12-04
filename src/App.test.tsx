@@ -106,7 +106,9 @@ test('u restaurace ukáže, kdo tam jde a v kolik', async () => {
   const card = await dukatCard()
   // a figure with the "Dana 11:45" name tag, full name in the tooltip
   const goers = within(card).getByRole('list', { name: 'Kdo sem dnes jde' })
-  expect(within(goers).getByTitle('Dana Nováková · 11:45')).toBeTruthy()
+  expect(within(goers).getByRole('tooltip').textContent).toBe(
+    'Dana Nováková · 11:45',
+  )
   expect(within(goers).getByText('Dana')).toBeTruthy()
   expect(within(goers).getByText('11:45')).toBeTruthy()
 })
