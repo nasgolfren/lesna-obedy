@@ -2,15 +2,15 @@ import type { MenuDay, MenuItem, MenuSection } from '../../src/data/types.ts'
 import { addDays, toIsoDate } from '../html.ts'
 
 /*
- * Restaurace na Vyhlídce (restaurace-brno.cz/poledni-menu) – volný text na Wixu:
+ * Restaurace na Vyhlídce (restaurace-brno.cz/poledni-menu) – free-form text on Wix:
  *
- *   30.11. - 4.12.                       ← rozsah týdne
- *   PONDĚLÍ                              ← den
- *   gulášová                             ← první řádek = polévka (v ceně)
- *   A 150g HOLANDSKÝ ŘÍZEK …             ← jídla A–D, mohou pokračovat dalším řádkem
- *   SLONÍ UCHO … / 189Kč                 ← stálá nabídka s vlastní cenou
+ *   30.11. - 4.12.                       ← week range
+ *   PONDĚLÍ                              ← day
+ *   gulášová                             ← first line = soup (included)
+ *   A 150g HOLANDSKÝ ŘÍZEK …             ← dishes A–D, may continue on the next line
+ *   SLONÍ UCHO … / 189Kč                 ← permanent offer with its own price
  *   …
- *   A…149 Kč B…169 Kč C…189 Kč D…219 Kč  ← ceny jídel A–D (v patičce)
+ *   A…149 Kč B…169 Kč C…189 Kč D…219 Kč  ← prices of dishes A–D (in the footer)
  */
 
 const DAYS = ['PONDĚLÍ', 'ÚTERÝ', 'STŘEDA', 'ČTVRTEK', 'PÁTEK']
@@ -21,7 +21,7 @@ const INLINE_PRICE_RE = /^(.+?)\s*(\d+)\s*Kč$/
 const LETTER_PRICE_RE = /([A-D])[\s….]*(\d+)\s*Kč/g
 const END_MARKER = 'polévka k menu'
 
-/** Zkrotí KŘIČÍCÍ text a výpustky: „ŘÍZEK…..se SÝREM“ → „Řízek, se sýrem“. */
+/** Tames SHOUTING text and ellipses: "ŘÍZEK…..se SÝREM" → "Řízek, se sýrem". */
 export function tidy(text: string): string {
   const clean = text
     .replace(/\s*(?:…|\.{2,})+\s*/g, ', ')
@@ -91,7 +91,7 @@ export function parseVyhlidka(lines: string[], now = new Date()): MenuDay[] {
       standing.items.push({ name: tidy(name), ...price(Number(value)) })
       lastMain = null
     } else if (lastMain) {
-      // pokračování popisu jídla z předchozího řádku
+      // continuation of the dish description from the previous line
       lastMain.name = `${lastMain.name}, ${tidy(line).toLocaleLowerCase('cs')}`
     }
   }

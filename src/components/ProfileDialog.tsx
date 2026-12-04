@@ -12,7 +12,7 @@ interface Props {
   onClose: () => void
 }
 
-/** Okno „Můj profil“: jméno + výběr avataru ze 100 pánských / 100 dámských. */
+/** The "Můj profil" dialog: name + avatar picker from 200 male / 200 female. */
 export function ProfileDialog({ profile, onSave, onClose }: Props) {
   const { t } = useI18n()
   const [name, setName] = useState(profile?.name ?? '')
@@ -21,7 +21,6 @@ export function ProfileDialog({ profile, onSave, onClose }: Props) {
     profile?.avatar?.startsWith('f') ? 'f' : 'm',
   )
   const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState(false)
   const titleId = useId()
 
   async function submit(e: FormEvent) {
@@ -29,13 +28,12 @@ export function ProfileDialog({ profile, onSave, onClose }: Props) {
     const trimmed = name.trim()
     if (!trimmed) return
     setBusy(true)
-    setFailed(false)
     try {
       await onSave({ name: trimmed, avatar })
       onClose()
     } catch (error) {
+      // the error is shown as a toast by the caller
       console.error(error)
-      setFailed(true)
       setBusy(false)
     }
   }
@@ -102,12 +100,6 @@ export function ProfileDialog({ profile, onSave, onClose }: Props) {
             )
           })}
         </div>
-
-        {failed && (
-          <p role="alert" className="mt-3 text-sm text-red-300">
-            {t.saveError}
-          </p>
-        )}
 
         <div className="mt-6 flex items-center justify-end gap-2">
           <button type="button" onClick={onClose} className="btn-ghost">

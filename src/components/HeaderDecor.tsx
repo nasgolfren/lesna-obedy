@@ -1,4 +1,4 @@
-/** Kulatý mosazný znak hostince: zkřížená vidlička a nůž mezi vavřínovými ratolestmi. */
+/** Round brass inn emblem: crossed fork and knife between laurel branches. */
 export function Emblem({ className = '' }: { className?: string }) {
   return (
     <svg
@@ -25,7 +25,7 @@ export function Emblem({ className = '' }: { className?: string }) {
         strokeDasharray="1.5 2.2"
       />
 
-      {/* vavřínové ratolesti */}
+      {/* laurel branches */}
       <g fill="currentColor" opacity="0.85">
         {[0, 1, 2, 3].map((i) => (
           <g key={i}>
@@ -47,12 +47,12 @@ export function Emblem({ className = '' }: { className?: string }) {
         ))}
       </g>
 
-      {/* nůž */}
+      {/* knife */}
       <g transform="rotate(35 32 32)" fill="currentColor">
         <path d="M32 14c2.6 1.8 3 8 1.4 15h-2.8z" />
         <rect x="30.4" y="29" width="3.2" height="17" rx="1.6" />
       </g>
-      {/* vidlička */}
+      {/* fork */}
       <g
         transform="rotate(-35 32 32)"
         fill="none"
@@ -68,8 +68,8 @@ export function Emblem({ className = '' }: { className?: string }) {
 }
 
 /**
- * Spodní lem hlavičky: dvojitá mosazná linka jako lišta na tištěném jídelním lístku
- * (silnější nahoře, tenčí pod ní) a stín, kterým deska „visí“ nad obsahem.
+ * Bottom edge of the header: a double brass line like the rule on a printed menu
+ * (thicker on top, thinner below) and a shadow that makes the board "hang" over the content.
  */
 export function BrassRule() {
   return (

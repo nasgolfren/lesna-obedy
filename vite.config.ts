@@ -5,7 +5,7 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  // GitHub Pages servíruje web na https://nasgolfren.github.io/lesna-obedy/
+  // GitHub Pages serves the site at https://nasgolfren.github.io/lesna-obedy/
   base: '/lesna-obedy/',
   plugins: [react(), tailwindcss()],
   test: {

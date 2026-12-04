@@ -18,7 +18,7 @@ function App() {
   const now = useNow()
   const today = todayIso(now)
   const { t } = useI18n()
-  // jeden živý odběr „kdo jde kam“ pro celou stránku
+  // one live "who's going where" subscription for the whole page
   const lunch = useLunchPlans(today)
 
   return (
@@ -71,7 +71,7 @@ function App() {
         )}
 
         {menus.status === 'ready' && (
-          // pt + větší mezera mezi řádky = místo pro postavičky nad rámem karet
+          // pt + larger row gap = room for the figures above the card frames
           <div className="grid gap-x-8 gap-y-20 pt-12 lg:grid-cols-2">
             {restaurants.map((restaurant) => (
               <RestaurantCard

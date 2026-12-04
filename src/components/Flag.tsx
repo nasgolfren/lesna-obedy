@@ -2,10 +2,10 @@ import { useId } from 'react'
 import type { Lang } from '../i18n/translations.ts'
 
 /**
- * Vlajky jako SVG – emoji vlajky (🇨🇿) Windows nezobrazí, ukáže jen písmena „CZ“.
+ * Flags as SVG – Windows doesn't render flag emoji (🇨🇿), it only shows the letters "CZ".
  */
 export function Flag({ lang }: { lang: Lang }) {
-  const id = useId() // unikátní id pro clipPath, kdyby byla vlajka na stránce víckrát
+  const id = useId() // unique id for clipPath, in case the flag appears on the page more than once
   const className =
     'h-3.5 w-5 shrink-0 rounded-[2px] shadow ring-1 ring-black/30'
 

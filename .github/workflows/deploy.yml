@@ -3,9 +3,9 @@ name: Deploy na GitHub Pages
 on:
   push:
     branches: [main]
-  # Hlavní spouštění je zvenku (cron-job.org → workflow_dispatch, 1× za hodinu).
-  # Tohle je jen záloha, 1× za hodinu v :07 – mimo celou hodinu, kdy je GitHub
-  # nejvytíženější a plánované běhy zpožďuje/vynechává.
+  # Main trigger is external (cron-job.org → workflow_dispatch, hourly).
+  # This is only a fallback, hourly at :07 – off the full hour, when GitHub is
+  # busiest and delays/skips scheduled runs.
   schedule:
     - cron: '7 * * * *'
   workflow_dispatch:
@@ -32,8 +32,8 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npx vitest run
-      # Cache překladů jídel: obnoví poslední verzi a na konci běhu uloží novou,
-      # takže DeepL překládá jen jídla, která ještě nikdy neviděl.
+      # Dish translation cache: restores the latest version and saves a new one at the end,
+      # so DeepL only translates dishes it has never seen before.
       - uses: actions/cache@v4
         with:
           path: .cache

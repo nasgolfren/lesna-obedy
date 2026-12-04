@@ -1,11 +1,11 @@
 /**
- * Sdílené plány „kdo jde kam na oběd“ – Firebase (anonymní přihlášení + Firestore).
+ * Shared "who's going where for lunch" plans – Firebase (anonymous sign-in + Firestore).
  *
- * Konfigurace Firebase není tajná: je v každé webové aplikaci, která Firebase
- * používá. Co kdo smí zapisovat, hlídají pravidla databáze (firestore.rules).
+ * The Firebase config isn't secret: it ships in every web app that uses
+ * Firebase. Who may write what is enforced by the database rules (firestore.rules).
  *
- * Data: plans/{YYYY-MM-DD}/people/{uid} → { name, restaurantId, time, updatedAt }
- * Každé zařízení (uid) má na den nejvýš jeden plán.
+ * Data: plans/{YYYY-MM-DD}/people/{uid} → { name, restaurantId, time, avatar, updatedAt }
+ * Each device (uid) has at most one plan per day.
  */
 import { initializeApp } from 'firebase/app'
 import { getAuth, onAuthStateChanged, signInAnonymously } from 'firebase/auth'
@@ -36,11 +36,11 @@ export interface LunchPlan {
   restaurantId: string
   /** „11:45“ */
   time: string
-  /** ID avataru („m07“), nebo null = výchozí ikonka */
+  /** Avatar ID ("m07"), or null = default icon */
   avatar: string | null
 }
 
-/** Profil zařízení: profiles/{uid} → { name, avatar, updatedAt } */
+/** Device profile: profiles/{uid} → { name, avatar, updatedAt } */
 export interface Profile {
   name: string
   avatar: string | null
@@ -49,7 +49,7 @@ export interface Profile {
 type Unsubscribe = () => void
 type OnError = (error: unknown) => void
 
-/** Zavolá `onUser` s uid zařízení; když ještě není přihlášené, přihlásí ho anonymně. */
+/** Calls `onUser` with the device uid; signs in anonymously if not signed in yet. */
 export function watchUser(
   onUser: (uid: string) => void,
   onError: OnError,
@@ -64,7 +64,7 @@ export function watchUser(
   )
 }
 
-/** Živý odběr plánů na daný den – zavolá `onPlans` při každé změně v databázi. */
+/** Live subscription to the day's plans – calls `onPlans` on every database change. */
 export function watchPlans(
   date: string,
   onPlans: (plans: LunchPlan[]) => void,
@@ -104,7 +104,7 @@ export function removePlan(date: string, uid: string): Promise<void> {
   return deleteDoc(doc(db, 'plans', date, 'people', uid))
 }
 
-/** Živý odběr vlastního profilu (null = ještě žádný není). */
+/** Live subscription to my own profile (null = none yet). */
 export function watchProfile(
   uid: string,
   onProfile: (profile: Profile | null) => void,

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 export interface SegmentOption<T extends string> {
   value: T
   label: ReactNode
-  /** Přístupný název, když `label` není čistý text (např. vlajka). */
+  /** Accessible name when `label` isn't plain text (e.g. a flag). */
   ariaLabel?: string
 }
 
@@ -14,7 +14,7 @@ interface Props<T extends string> {
   onChange: (value: T) => void
 }
 
-/** Mosazný přepínač „tablet“ – sdílí ho přepínač zobrazení i jazyka. */
+/** Brass "tablet" switch – shared by the view toggle and the language toggle. */
 export function SegmentedControl<T extends string>({
   label,
   options,

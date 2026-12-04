@@ -17,8 +17,8 @@ interface Props {
 }
 
 /**
- * Navigace pěšky do podniku. Bez `origin` použijí Google Mapy
- * aktuální polohu uživatele (na mobilu se otevře rovnou aplikace).
+ * Walking directions to the restaurant. Without `origin`, Google Maps uses
+ * the user's current location (on mobile it opens the app directly).
  */
 function walkingRouteUrl(address: string, lang: string): string {
   const params = new URLSearchParams({
@@ -30,7 +30,7 @@ function walkingRouteUrl(address: string, lang: string): string {
   return `https://www.google.com/maps/dir/?${params}`
 }
 
-/** Křídová tabule v dřevěném rámu s menu jednoho podniku. */
+/** Chalkboard in a wooden frame with one restaurant's menu. */
 export function RestaurantCard({
   restaurant,
   menu,
@@ -52,7 +52,7 @@ export function RestaurantCard({
 
   const canJoin = lunch.status === 'ready'
 
-  /** Klik kamkoli na kartu = „Jdu sem“ (kromě odkazů, tlačítek a označování textu). */
+  /** Clicking anywhere on the card = "Jdu sem" (except links, buttons and text selection). */
   function handleCardClick(e: MouseEvent<HTMLElement>) {
     if (!canJoin) return
     if ((e.target as HTMLElement).closest('a, button')) return
@@ -63,8 +63,8 @@ export function RestaurantCard({
   return (
     <article
       onClick={handleCardClick}
-      // relative: kotva pro postavičky nad rámem; isolate: jejich z-index
-      // zůstane uvnitř karty (nepřekryjí lepivou hlavičku stránky)
+      // relative: anchor for the figures above the frame; isolate: their z-index
+      // stays inside the card (they don't cover the sticky page header)
       className={`chalkboard border-wood hover:border-wood-light text-chalk relative isolate rounded-xl border-[10px] p-5 sm:p-6 ${
         canJoin ? 'cursor-pointer' : ''
       }`}
@@ -147,7 +147,7 @@ export function RestaurantCard({
         <div className="space-y-6">
           {weekDays.map((day) => (
             <div key={day.date}>
-              {/* oddíl dne jako na jídelním lístku: ── STŘEDA 2. 12. ── */}
+              {/* day divider like on a printed menu: ── STŘEDA 2. 12. ── */}
               <h4
                 className={`mb-3 flex items-center gap-3 font-serif text-sm font-bold tracking-[0.18em] uppercase ${
                   day.date === today ? 'text-brass' : 'text-chalk'

@@ -8,23 +8,23 @@ interface Props {
   myUid: string | undefined
 }
 
-/** Víc portrétů se nevejde – zbytek jako štítek „+N“. */
+/** More portraits don't fit – the rest becomes a "+N" tag. */
 const MAX_SHOWN = 8
-/** Od kolika lidí se portréty začnou překrývat. */
+/** From how many people the portraits start to overlap. */
 const CROWDED_FROM = 5
 
 const firstName = (name: string) => name.trim().split(/\s+/)[0]
 
 /**
- * Lidé, kteří jdou do podniku: kulaté portréty v mosazných rámečcích „stojí“
- * za tabulí nad horním okrajem rámu, jmenovka s časem je přibitá na rámu.
- * Vykresluje se uvnitř <article> (position: relative) a vysune se nad něj.
+ * People going to the restaurant: round portraits in brass frames "stand"
+ * behind the board above the top of the frame, a name tag with the time is nailed to the frame.
+ * Rendered inside <article> (position: relative) and sticks out above it.
  */
 export function LunchGoers({ plans, myUid }: Props) {
   const { t } = useI18n()
   if (plans.length === 0) return null
 
-  // podle času, při stejném čase abecedně
+  // by time, alphabetically for the same time
   const people = groupByTime(plans).flatMap(([, group]) => group)
   const shown = people.slice(0, MAX_SHOWN)
   const hidden = people.length - shown.length
@@ -33,7 +33,7 @@ export function LunchGoers({ plans, myUid }: Props) {
   return (
     <ul
       aria-label={t.goersLabel}
-      // spodní hrana 3 px pod vnitřní hranou rámu → jmenovka sedí na rámu
+      // bottom edge 3 px below the inner edge of the frame → the name tag sits on the frame
       className="absolute bottom-[calc(100%-3px)] left-3 flex items-end sm:left-5"
     >
       {shown.map((person, i) => {
@@ -42,7 +42,7 @@ export function LunchGoers({ plans, myUid }: Props) {
           <li
             key={person.uid}
             title={`${person.name} · ${person.time}`}
-            // dřívější čas vpředu; najetím myší se portrét vysune dopředu
+            // earlier time in front; hovering brings the portrait to the front
             style={{ zIndex: shown.length - i }}
             className={`goer relative flex flex-col items-center transition-transform duration-200 hover:z-20! motion-safe:hover:-translate-y-1 ${
               i === 0 ? '' : crowded ? '-ml-3' : 'ml-1.5'

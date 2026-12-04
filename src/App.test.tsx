@@ -7,8 +7,8 @@ import type { MenusFile } from './data/types'
 import { todayIso } from './lib/dates'
 import type { LunchPlan, Profile } from './lib/lunchPlans'
 
-// Falešný Firebase: zařízení má uid „me“, plány jsou v `firebase.plans`,
-// profil v `firebase.profile`.
+// Fake Firebase: the device has uid "me", plans live in `firebase.plans`,
+// the profile in `firebase.profile`.
 const firebase = vi.hoisted(() => ({
   plans: [] as LunchPlan[],
   profile: null as Profile | null,
@@ -65,7 +65,7 @@ const data: MenusFile = {
 }
 
 afterEach(() => {
-  cleanup() // bez Vitest globals Testing Library DOM mezi testy sama neuklízí
+  cleanup() // without Vitest globals, Testing Library doesn't clean the DOM between tests
   vi.unstubAllGlobals()
   localStorage.clear()
   firebase.plans = []
@@ -104,7 +104,7 @@ test('u restaurace ukáže, kdo tam jde a v kolik', async () => {
   renderApp()
 
   const card = await dukatCard()
-  // postavička s jmenovkou „Dana 11:45“, celé jméno v tooltipu
+  // a figure with the "Dana 11:45" name tag, full name in the tooltip
   const goers = within(card).getByRole('list', { name: 'Kdo sem dnes jde' })
   expect(within(goers).getByTitle('Dana Nováková · 11:45')).toBeTruthy()
   expect(within(goers).getByText('Dana')).toBeTruthy()
@@ -132,7 +132,7 @@ test('„Jdu sem“ → jméno a čas → Potvrdit uloží plán', async () => {
     time: '12:15',
     avatar: null,
   })
-  // první zadané jméno se uloží i do profilu
+  // the first entered name is saved to the profile too
   expect(firebase.saveProfile).toHaveBeenCalledWith('me', {
     name: 'Petr',
     avatar: null,
@@ -164,7 +164,7 @@ test('se jménem v profilu se „Jdu sem“ ptá jen na čas', async () => {
     time: '11:30',
     avatar: 'f07',
   })
-  // profil se nemění – jméno je stejné
+  // the profile doesn't change – the name is the same
   expect(firebase.saveProfile).not.toHaveBeenCalled()
 })
 
@@ -188,10 +188,32 @@ test('profil: jméno + dámský avatar → Uložit', async () => {
     avatar: 'f07',
   })
   expect(screen.queryByRole('dialog')).toBeNull()
-  // hlavička ukáže nový profil hned, bez čekání na databázi
+  // the header shows the new profile right away, without waiting for the database
   expect(
     screen.getByRole('button', { name: 'Můj profil: Dana N.' }),
   ).toBeTruthy()
+  expect(screen.getByRole('status').textContent).toContain(
+    'Profil byl úspěšně uložen',
+  )
+})
+
+test('profil: chyba při ukládání → červený toast, okno zůstane otevřené', async () => {
+  firebase.profile = { name: 'Dana', avatar: null }
+  firebase.saveProfile.mockRejectedValueOnce(new Error('permission-denied'))
+  const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
+  renderApp()
+
+  await userEvent.click(
+    await screen.findByRole('button', { name: 'Můj profil: Dana' }),
+  )
+  const dialog = screen.getByRole('dialog', { name: 'Můj profil' })
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Uložit' }))
+
+  expect(screen.getByRole('alert').textContent).toContain(
+    'Nepodařilo se uložit',
+  )
+  expect(screen.getByRole('dialog', { name: 'Můj profil' })).toBeTruthy()
+  quiet.mockRestore()
 })
 
 test('ukáže dnešní menu a po přepnutí celý týden', async () => {
@@ -229,7 +251,7 @@ test('přepne rozhraní do angličtiny a volbu si zapamatuje', async () => {
   expect(screen.getByText('Main course')).toBeTruthy()
   expect(document.documentElement.lang).toBe('en')
 
-  // po „obnovení stránky“ zůstane angličtina
+  // English stays after a "page reload"
   unmount()
   render(
     <LanguageProvider>

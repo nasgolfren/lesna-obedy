@@ -5,15 +5,15 @@ import { translations, type Lang } from './translations.ts'
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [stored, setLang] = useLocalStorage<Lang>('lang', 'cs')
-  // ochrana proti nesmyslné hodnotě v localStorage
+  // guard against a nonsense value in localStorage
   const lang: Lang = stored in translations ? stored : 'cs'
 
-  // <html lang="…"> pro čtečky obrazovky a vyhledávače
+  // <html lang="…"> for screen readers and search engines
   useEffect(() => {
     document.documentElement.lang = lang
   }, [lang])
 
-  // useMemo: nový objekt jen při změně jazyka, ať se zbytečně nepřekreslují všichni odběratelé
+  // useMemo: a new object only when the language changes, so consumers don't re-render needlessly
   const value = useMemo(
     () => ({ lang, setLang, t: translations[lang] }),
     [lang, setLang],

@@ -11,8 +11,8 @@ const isPrice = (line: string) =>
   PRICE_RE.test(line) || line === 'v ceně' || line === '—'
 
 /**
- * Z řádků detailu podniku na lepsimenu.cz vytáhne menu po dnech.
- * Struktura: nadpis dne → (nadpis sekce) → název jídla → cena → …
+ * Extracts the menu by day from the lines of a lepsimenu.cz restaurant page.
+ * Structure: day heading → (section heading) → dish name → price → …
  */
 export function parseMenuDays(lines: string[], now = new Date()): MenuDay[] {
   const days: MenuDay[] = []
@@ -47,14 +47,14 @@ export function parseMenuDays(lines: string[], now = new Date()): MenuDay[] {
         price: priceMatch ? Number(priceMatch[1].replace(/\s/g, '')) : null,
         priceText: next,
       })
-      i++ // cenu jsme už zpracovali
+      i++ // the price is already processed
     } else {
       section = { title: line, items: [] }
       day.sections.push(section)
     }
   }
 
-  // Sekce bez jídel (např. poznámky) nemají smysl zobrazovat.
+  // Sections without dishes (e.g. notes) aren't worth showing.
   for (const d of days) d.sections = d.sections.filter((s) => s.items.length)
   return days
 }

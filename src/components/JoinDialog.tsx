@@ -7,20 +7,20 @@ import { Modal } from './Modal.tsx'
 
 interface Props {
   restaurantName: string
-  /** Můj profil – předvyplní jméno a ukáže avatar. */
+  /** My profile – prefills the name and shows the avatar. */
   profile: Profile | null
-  /** Čas mého plánu; bez něj se předvybere nejbližší rozumný čas. */
+  /** Time of my plan; without it the nearest sensible time is preselected. */
   initialTime: string | undefined
-  /** Už sem jdu → nabídnout „Nakonec nejdu“. */
+  /** I'm already going here → offer "Nakonec nejdu" (not going after all). */
   alreadyGoing: boolean
-  /** Název podniku, kam už jdu jinam (plán se přesune sem). */
+  /** Name of the other restaurant I'm already going to (the plan moves here). */
   movingFrom: string | undefined
   onConfirm: (time: string, name: string) => Promise<void>
   onLeave: () => Promise<void>
   onClose: () => void
 }
 
-/** Okno „Jdu sem“: (můj avatar +) jméno + čas → Potvrdit. */
+/** The "Jdu sem" dialog: (my avatar +) name + time → Confirm. */
 export function JoinDialog({
   restaurantName,
   profile,
@@ -32,10 +32,10 @@ export function JoinDialog({
   onClose,
 }: Props) {
   const { t } = useI18n()
-  // Jméno se ptáme jen poprvé – jakmile je v profilu, okno chce jen čas.
+  // Ask for the name only the first time – once it's in the profile, the dialog only asks for the time.
   const knownName = profile?.name.trim() || null
   const [name, setName] = useState('')
-  // „lazy init“: aktuální čas se zjistí jen jednou, při otevření okna
+  // "lazy init": the current time is read only once, when the dialog opens
   const [time, setTime] = useState(
     () => initialTime ?? defaultLunchTime(new Date()),
   )
@@ -74,7 +74,7 @@ export function JoinDialog({
         </p>
 
         {knownName ? (
-          // známe tě → jen pro kontrolu, kdo jde
+          // we know you → just a reminder of who's going
           <div className="bg-wood-dark/50 mt-5 flex items-center gap-3 rounded-lg p-2 pr-4">
             <Avatar id={profile?.avatar} className="h-10 w-10" ring="chalk" />
             <span className="text-chalk-dim text-sm">
@@ -82,7 +82,7 @@ export function JoinDialog({
             </span>
           </div>
         ) : (
-          // poprvé → zeptat se na jméno (uloží se do profilu)
+          // first time → ask for the name (saved to the profile)
           <div className="mt-5 flex items-end gap-3">
             <Avatar id={profile?.avatar} className="h-12 w-12" ring="chalk" />
             <label className="block flex-1 text-sm">

@@ -1,7 +1,7 @@
 name: Hledání nových podniků
 
 on:
-  # každé pondělí v 6:00 UTC (7:00 v zimě, 8:00 v létě)
+  # every Monday at 6:00 UTC (7:00 in winter, 8:00 in summer in Prague)
   schedule:
     - cron: '0 6 * * 1'
   workflow_dispatch:
@@ -24,8 +24,8 @@ jobs:
       - id: discover
         run: npm run discover -- --report discover-report.md
 
-      # Jedno otevřené issue se štítkem „nove-podniky“: když existuje, přidá se
-      # komentář s novým reportem, jinak se založí. Bez nových podniků se nic neděje.
+      # One open issue labelled "nove-podniky": if it exists, the new report is added
+      # as a comment, otherwise it is created. Nothing happens without new restaurants.
       - if: steps.discover.outputs.new_count != '0'
         env:
           GH_TOKEN: ${{ github.token }}

@@ -1,6 +1,6 @@
 import { decodeHTML } from 'entities'
 
-/** Převede HTML na řádky čistého textu (bez skriptů, stylů a prázdných řádků). */
+/** Converts HTML to lines of plain text (no scripts, styles or empty lines). */
 export function htmlToLines(html: string): string[] {
   const text = html
     .replace(/<(script|style|noscript|svg)[\s\S]*?<\/\1>/gi, '')
@@ -16,7 +16,7 @@ export function htmlToLines(html: string): string[] {
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
-/** „2. 12.“ → ISO datum; rok odvodí z `now` (ošetřuje přelom roku). */
+/** "2. 12." → ISO date; the year is derived from `now` (handles the year boundary). */
 export function toIsoDate(day: number, month: number, now: Date): string {
   let year = now.getFullYear()
   const diff = month - (now.getMonth() + 1)
@@ -25,7 +25,7 @@ export function toIsoDate(day: number, month: number, now: Date): string {
   return `${year}-${pad(month)}-${pad(day)}`
 }
 
-/** ISO datum + n dní. */
+/** ISO date + n days. */
 export function addDays(iso: string, days: number): string {
   const date = new Date(`${iso}T12:00:00Z`)
   date.setUTCDate(date.getUTCDate() + days)

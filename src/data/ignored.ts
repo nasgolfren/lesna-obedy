@@ -1,6 +1,6 @@
 /**
- * Podniky v Lesné, které vědomě nesledujeme. `npm run discover` je nehlásí jako nové.
- * Nový nezajímavý podnik z reportu = nový řádek tady (s důvodem).
+ * Restaurants in Lesná we deliberately don't track. `npm run discover` doesn't report them as new.
+ * A new uninteresting restaurant from the report = a new line here (with a reason).
  */
 export interface IgnoredPlace {
   name: string

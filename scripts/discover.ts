@@ -1,11 +1,11 @@
 /**
- * Hledá nové podniky v Brně-Lesné a u každého zkusí na jeho webu najít polední menu.
+ * Looks for new restaurants in Brno-Lesná and tries to find a lunch menu on each one's website.
  *
- * Spuštění: npm run discover
- *           npm run discover -- --report discover-report.md   (uloží i Markdown report)
+ * Usage: npm run discover
+ *           npm run discover -- --report discover-report.md   (also saves a Markdown report)
  *
- * Nic nepřidává automaticky – jen hlásí. Podnik pak přidej do src/data/restaurants.ts,
- * nebo ho zařaď mezi nezajímavé do src/data/ignored.ts.
+ * Adds nothing automatically – it only reports. Add a restaurant to src/data/restaurants.ts,
+ * or mark it as not interesting in src/data/ignored.ts.
  */
 import { appendFile, writeFile } from 'node:fs/promises'
 import { ignoredPlaces } from '../src/data/ignored.ts'
@@ -27,7 +27,7 @@ async function fetchText(url: string): Promise<string> {
   const res = await fetch(url, {
     headers: {
       'User-Agent': 'Mozilla/5.0 (compatible; menu-discovery/1.0)',
-      // jinak některé weby (např. ala-gastro) přesměrují na anglickou verzi
+      // otherwise some sites (e.g. ala-gastro) redirect to the English version
       'Accept-Language': 'cs-CZ,cs;q=0.9',
     },
     signal: AbortSignal.timeout(20_000),
@@ -36,7 +36,7 @@ async function fetchText(url: string): Promise<string> {
   return res.text()
 }
 
-/** Spustí zdroj a místo pádu vrátí chybu do reportu. */
+/** Runs a source and reports an error instead of crashing. */
 async function collect(label: string, load: () => Promise<Candidate[]>) {
   try {
     const candidates = await load()
@@ -46,7 +46,7 @@ async function collect(label: string, load: () => Promise<Candidate[]>) {
   }
 }
 
-/** Sloučí stejné podniky z různých zdrojů do jednoho záznamu. */
+/** Merges the same restaurant from different sources into one record. */
 function merge(all: Candidate[]): Candidate[] {
   const merged: Candidate[] = []
   for (const c of all) {
@@ -89,7 +89,7 @@ const newOnes = merge(sources.flatMap((s) => s.candidates)).filter(
 )
 console.log(`Nových kandidátů: ${newOnes.length}`)
 
-// U každého nového podniku najdi web a na něm polední menu (po 4 najednou).
+// For each new restaurant, find its website and the lunch menu on it (4 at a time).
 const findings = new Map<Candidate, MenuFinding | string>()
 for (let i = 0; i < newOnes.length; i += 4) {
   await Promise.all(
@@ -164,7 +164,7 @@ const report = [
 console.log(`\n${report}`)
 if (reportFile) await writeFile(reportFile, `${report}\n`)
 
-// Pro GitHub Actions: kolik nových podniků našel (workflow podle toho založí issue).
+// For GitHub Actions: how many new restaurants were found (the workflow opens an issue based on it).
 if (process.env.GITHUB_OUTPUT) {
   await appendFile(process.env.GITHUB_OUTPUT, `new_count=${newOnes.length}\n`)
 }

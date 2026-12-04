@@ -4,10 +4,10 @@ import type { Candidate, FetchText } from './types.ts'
 const BASE = 'https://www.lepsimenu.cz'
 export const LEPSIMENU_DISTRICT_URL = `${BASE}/ctvrt/lesna`
 
-/** Z HTML stránky čtvrti vytáhne podniky (název + slug detailu). */
+/** Extracts restaurants (name + detail slug) from the district page HTML. */
 export function parseDistrict(html: string): Candidate[] {
   const candidates: Candidate[] = []
-  // Názvy podniků jsou odkazy s třídou „font-display“ na /r/<slug>.
+  // Restaurant names are links with the "font-display" class pointing to /r/<slug>.
   for (const match of html.matchAll(/<a\b([^>]*)>([^<]+)/g)) {
     const [, attrs, text] = match
     const slug = /href="\/r\/([^"]+)"/.exec(attrs)?.[1]
@@ -23,7 +23,7 @@ export function parseDistrict(html: string): Candidate[] {
   return candidates
 }
 
-/** Z detailu podniku vytáhne odkaz „Web restaurace“. */
+/** Extracts the "Web restaurace" link from a restaurant detail page. */
 export function parseWebsite(html: string): string | undefined {
   for (const match of html.matchAll(/<a\b([^>]*)>/g)) {
     const attrs = match[1]

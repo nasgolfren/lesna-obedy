@@ -5,7 +5,7 @@ import {
   type TranslationCache,
 } from './translate.ts'
 
-/** Falešné DeepL API: „přeloží“ text na EN:<text> a pamatuje si požadavky. */
+/** Fake DeepL API: "translates" text to EN:<text> and records the requests. */
 function fakeDeepl(status = 200) {
   return vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
     const body = JSON.parse(String(init?.body)) as { text: string[] }

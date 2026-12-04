@@ -1,9 +1,9 @@
 import type { Candidate } from './types.ts'
 
-/** Katastrální území Lesná v OpenStreetMap (relace 433116 → area 3600433116). */
+/** The Lesná cadastral area in OpenStreetMap (relation 433116 → area 3600433116). */
 const LESNA_AREA_ID = 3600433116
 
-/** Veřejné Overpass servery; když jeden neodpovídá, zkusí se další. */
+/** Public Overpass servers; if one doesn't respond, the next one is tried. */
 const ENDPOINTS = [
   'https://overpass-api.de/api/interpreter',
   'https://overpass.kumi.systems/api/interpreter',

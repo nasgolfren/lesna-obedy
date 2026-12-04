@@ -1,4 +1,4 @@
-/** Slova, která v názvech podniků nic neříkají („Restaurace“, „Brno“…). */
+/** Words that carry no meaning in restaurant names ("Restaurace", "Brno"…). */
 const STOP_WORDS = new Set([
   'restaurace',
   'restaurant',
@@ -34,8 +34,8 @@ export function nameTokens(name: string): string[] {
 }
 
 /**
- * Jde o stejný podnik? Všechna významová slova kratšího názvu
- * musí být v delším („Na Vyhlídce“ ≈ „Restaurace na Vyhlídce aneb U Černé báby“).
+ * Is it the same restaurant? All meaningful words of the shorter name
+ * must appear in the longer one ("Na Vyhlídce" ≈ "Restaurace na Vyhlídce aneb U Černé báby").
  */
 export function sameName(a: string, b: string): boolean {
   const tokensA = nameTokens(a)

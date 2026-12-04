@@ -1,8 +1,8 @@
 import type { Restaurant } from './types.ts'
 
 /**
- * Sledované podniky v Brně-Lesné.
- * Nový podnik = nový řádek tady; `npm run menus` pak stáhne i jeho menu.
+ * Tracked restaurants in Brno-Lesná.
+ * New restaurant = a new line here; `npm run menus` then downloads its menu too.
  */
 export const restaurants: Restaurant[] = [
   {
@@ -65,7 +65,7 @@ export const restaurants: Restaurant[] = [
     },
   },
   {
-    // není přímo v Lesné (Ivanovice), ale kolegové tam chodí
+    // not directly in Lesná (Ivanovice), but colleagues go there
     id: 'globus',
     name: 'Restaurace Globus',
     address: 'Hradecká 40',

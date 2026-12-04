@@ -1,21 +1,21 @@
 /**
- * Překlad názvů jídel do angličtiny přes DeepL API (Free i Pro).
+ * Translates dish names to English via the DeepL API (Free and Pro).
  *
- * Překlady se ukládají do cache (.cache/translations-en.json), takže se
- * každé jídlo překládá jen jednou – i když se menu stahuje každých 15 minut.
+ * Translations are cached (.cache/translations-en.json), so each dish
+ * is translated only once – even though menus are downloaded repeatedly.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 
 export type TranslationCache = Record<string, string>
 
 const CACHE_FILE = new URL('../.cache/translations-en.json', import.meta.url)
-/** DeepL přijme max. 50 textů v jednom požadavku. */
+/** DeepL accepts at most 50 texts per request. */
 const BATCH_SIZE = 50
-/** Nápověda pro DeepL, ať překládá jako jídla z jídelního lístku (neúčtuje se). */
+/** A hint for DeepL to translate as menu dishes (not billed). */
 const CONTEXT =
   'Dish names from the daily lunch menu of a Czech restaurant or pub.'
 
-/** Free klíče končí na „:fx“ a mají vlastní adresu API. */
+/** Free keys end with ":fx" and have their own API URL. */
 export const deeplEndpoint = (apiKey: string) =>
   apiKey.endsWith(':fx')
     ? 'https://api-free.deepl.com/v2/translate'
@@ -25,13 +25,13 @@ export async function loadCache(): Promise<TranslationCache> {
   try {
     return JSON.parse(await readFile(CACHE_FILE, 'utf8')) as TranslationCache
   } catch {
-    return {} // cache ještě neexistuje
+    return {} // no cache yet
   }
 }
 
 export async function saveCache(cache: TranslationCache): Promise<void> {
   await mkdir(new URL('.', CACHE_FILE), { recursive: true })
-  // seřazené klíče = čitelný soubor a stabilní obsah
+  // sorted keys = readable file and stable content
   const sorted = Object.fromEntries(
     Object.entries(cache).sort(([a], [b]) => a.localeCompare(b, 'cs')),
   )
@@ -45,9 +45,9 @@ const DEEPL_ERRORS: Record<number, string> = {
 }
 
 /**
- * Přeloží texty, které ještě nejsou v cache, a doplní je do ní.
- * Vrací počet nově přeložených textů. Při chybě vyhodí výjimku –
- * to, co se do té doby přeložilo, už v cache zůstane.
+ * Translates texts that aren't in the cache yet and adds them to it.
+ * Returns the number of newly translated texts. Throws on error –
+ * whatever was translated until then stays in the cache.
  */
 export async function translateMissing(
   texts: string[],

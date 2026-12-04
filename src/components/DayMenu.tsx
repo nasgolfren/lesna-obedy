@@ -5,7 +5,7 @@ interface Props {
   day: MenuDay | undefined
 }
 
-/** Jídla jednoho dne: sekce (Polévka, Hlavní jídlo…) a řádky s cenou. */
+/** Dishes of one day: sections (Polévka, Hlavní jídlo…) and rows with prices. */
 export function DayMenu({ day }: Props) {
   const { lang, t } = useI18n()
 
@@ -26,12 +26,12 @@ export function DayMenu({ day }: Props) {
             {section.items.map((item, j) => (
               <li key={j} className="flex items-baseline gap-2 px-2 py-0.5">
                 {lang === 'en' && item.nameEn ? (
-                  // anglicky, původní český název jako tooltip
+                  // in English, the original Czech name as a tooltip
                   <span title={item.name}>{item.nameEn}</span>
                 ) : (
                   <span>{item.name}</span>
                 )}
-                {/* tečkovaná „vodicí“ čára jako na jídelním lístku */}
+                {/* dotted leader line like on a printed menu */}
                 <span
                   aria-hidden
                   className="border-chalk/25 min-w-6 flex-1 translate-y-[-0.25em] border-b-2 border-dotted"

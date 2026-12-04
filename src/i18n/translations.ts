@@ -19,7 +19,7 @@ const cs = {
   directionsTitle: 'Trasa pěšky z místa, kde právě jsi',
   restaurantError: 'Menu se nepodařilo načíst – mrkni přímo na web podniku.',
   noMenu: 'Dnes se nevaří menu.',
-  // „Jdu sem“ – kdo jde kam na oběd
+  // "Jdu sem" – who's going where for lunch
   goHere: 'Jdu sem',
   goersLabel: 'Kdo sem dnes jde',
   joinTitle: 'Jdu na oběd',
@@ -33,15 +33,16 @@ const cs = {
   save: 'Uložit',
   goingAs: 'Jdeš jako',
   profileTitle: 'Můj profil',
+  profileSaved: 'Profil byl úspěšně uložen',
   chooseAvatar: 'Vyber si obrázek',
   avatarsMale: 'Pánské',
   avatarsFemale: 'Dámské',
-  /** Názvy sekcí z dat (data jsou česky, tady jen identita). */
+  /** Section names from the data (data is in Czech, identity here). */
   sections: {} as Record<string, string>,
-  /** Texty místo ceny („v ceně“…). */
+  /** Texts instead of a price ("v ceně"…). */
   priceTexts: {} as Record<string, string>,
 
-  /** „2026-12-02“ → „Středa 2. 12.“ */
+  /** "2026-12-02" → "Středa 2. 12." */
   formatDay: (iso: string) => {
     const date = noon(iso)
     const weekday = date.toLocaleDateString('cs-CZ', { weekday: 'long' })
@@ -56,7 +57,7 @@ const cs = {
     })
     return `${date.getDate()}. ${date.getMonth() + 1}. v ${time}`
   },
-  /** „před chvílí“, „před 12 min“, „před 3 h“, „včera“, „před 2 dny“ */
+  /** "před chvílí", "před 12 min", "před 3 h", "včera", "před 2 dny" (relative time) */
   formatAgo: (minutes: number) => {
     if (minutes < 1) return 'před chvílí'
     if (minutes < 60) return `před ${minutes} min`
@@ -69,7 +70,7 @@ const cs = {
 
 export type Translations = typeof cs
 
-/** Typ `Translations` hlídá, že angličtina má všechny klíče jako čeština. */
+/** The `Translations` type ensures English has all the keys Czech has. */
 const en: Translations = {
   title: 'Lesná Lunches',
   lunchMenu: 'Lunch menu',
@@ -100,6 +101,7 @@ const en: Translations = {
   save: 'Save',
   goingAs: 'Going as',
   profileTitle: 'My profile',
+  profileSaved: 'Profile saved successfully',
   chooseAvatar: 'Pick a picture',
   avatarsMale: 'Men',
   avatarsFemale: 'Women',
@@ -144,6 +146,6 @@ const en: Translations = {
 
 export const translations: Record<Lang, Translations> = { cs, en }
 
-/** Minuty mezi dvěma okamžiky (pro `formatAgo`). */
+/** Minutes between two moments (for `formatAgo`). */
 export const minutesSince = (iso: string, now: Date) =>
   Math.floor((now.getTime() - new Date(iso).getTime()) / 60_000)

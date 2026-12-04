@@ -1,26 +1,26 @@
 /**
- * Parser týdenního menu restaurace Globus (globus.cz/<pobočka>/sluzby/restaurace/nabidka).
+ * Parser for the weekly menu of the Globus restaurant (globus.cz/<branch>/sluzby/restaurace/nabidka).
  *
- * Web je v Nuxtu a menu má vložené přímo ve stránce jako JSON
- * v <script id="__NUXT_DATA__">. Ten je „zploštělý“ (formát devalue):
- * jedno velké pole, kde objekty a pole místo hodnot obsahují indexy
- * do téhož pole. `revive` z toho poskládá zpátky normální objekty.
+ * The site is built with Nuxt and embeds the menu in the page as JSON
+ * in <script id="__NUXT_DATA__">. It is "flattened" (the devalue format):
+ * one big array where objects and arrays contain indexes into the same
+ * array instead of values. `revive` rebuilds normal objects from it.
  *
- * Hledaný kus dat:
+ * The data we look for:
  *   { component: 'RestaurantWeekMenu', dataFrom: '2026-11-30 00:00',
  *     listOfMeals: [{ id: 1..7, dayOfWeek, meals: [{ name, price, foodType }] }] }
  */
 import type { MenuDay, MenuItem, MenuSection } from '../../src/data/types.ts'
 import { addDays } from '../html.ts'
 
-/** foodType z Globusu → název sekce (stejné názvy jako u ostatních podniků). */
+/** Globus foodType → section title (same titles as other restaurants). */
 const SECTIONS: Record<number, string> = {
   1: 'Polévka',
   2: 'Hlavní jídlo',
   3: 'Sladké',
 }
 
-/** Obaly, které Nuxt kolem hodnot přidává: ['Reactive', index] apod. */
+/** Wrappers Nuxt adds around values: ['Reactive', index] etc. */
 const WRAPPERS = new Set(['Reactive', 'ShallowReactive', 'Ref', 'ShallowRef'])
 
 function readNuxtData(html: string): unknown[] {
@@ -31,9 +31,9 @@ function readNuxtData(html: string): unknown[] {
   return JSON.parse(match[1]) as unknown[]
 }
 
-/** Složí hodnotu na indexu `i` – objekty a pole obsahují indexy dalších hodnot. */
+/** Rebuilds the value at index `i` – objects and arrays hold indexes of other values. */
 function revive(data: unknown[], i: number, depth = 0): unknown {
-  if (i < 0 || depth > 20) return undefined // záporné indexy = undefined/null/…
+  if (i < 0 || depth > 20) return undefined // negative indexes = undefined/null/…
   const value = data[i]
   if (Array.isArray(value)) {
     if (value.length === 2 && WRAPPERS.has(value[0] as string)) {
@@ -67,7 +67,7 @@ interface GlobusWeekMenu {
   listOfMeals: GlobusDay[]
 }
 
-/** „…cena pro členy Můj Globus: ,“ → bez visící interpunkce na konci. */
+/** "…cena pro členy Můj Globus: ," → without trailing punctuation. */
 const tidyName = (name: string) =>
   name
     .replace(/\s+/g, ' ')
@@ -77,7 +77,7 @@ const tidyName = (name: string) =>
 export function parseGlobus(html: string): MenuDay[] {
   const data = readNuxtData(html)
 
-  // Najdi komponentu s týdenním menu (bez skládání celé stránky).
+  // Find the weekly menu component (without rebuilding the whole page).
   const menus = data
     .map((value, i) => ({ value, i }))
     .filter(
@@ -93,7 +93,7 @@ export function parseGlobus(html: string): MenuDay[] {
   const menu = menus.find((m) => m.variants === 'classic-meal') ?? menus.at(0)
   if (!menu) return []
 
-  const monday = menu.dataFrom.slice(0, 10) // „2026-11-30 00:00“ → „2026-11-30“
+  const monday = menu.dataFrom.slice(0, 10) // "2026-11-30 00:00" → "2026-11-30"
 
   return menu.listOfMeals
     .map((day): MenuDay => {

@@ -18,7 +18,7 @@ export function LanguageToggle() {
       onChange={setLang}
       options={LANGS.map((l) => ({
         value: l.value,
-        // jen vlajka – název jazyka mají čtečky obrazovky a tooltip
+        // flag only – screen readers and the tooltip get the language name
         ariaLabel: l.name,
         label: <Flag lang={l.value} />,
       }))}

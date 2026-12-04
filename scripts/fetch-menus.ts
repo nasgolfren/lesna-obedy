@@ -1,8 +1,8 @@
 /**
- * Stáhne polední menu všech podniků z src/data/restaurants.ts
- * a uloží je do public/menus.json, odkud je čte aplikace.
+ * Downloads the lunch menus of all restaurants from src/data/restaurants.ts
+ * and saves them to public/menus.json, where the app reads them from.
  *
- * Spuštění: npm run menus
+ * Usage: npm run menus
  */
 import { writeFile } from 'node:fs/promises'
 import { restaurants } from '../src/data/restaurants.ts'
@@ -19,18 +19,18 @@ import { parseMenuDays } from './sources/lepsimenu.ts'
 import { parseVyhlidka } from './sources/vyhlidka.ts'
 import { loadCache, saveCache, translateMissing } from './translate.ts'
 
-// Lokálně načte DEEPL_API_KEY ze souboru .env (když existuje).
+// Locally loads DEEPL_API_KEY from the .env file (if it exists).
 try {
   process.loadEnvFile()
 } catch {
-  // .env není – na GitHubu přichází klíč ze secrets
+  // no .env – on GitHub the key comes from secrets
 }
 
 const OUT_FILE = new URL('../public/menus.json', import.meta.url)
 
 /**
- * Pro každý typ zdroje: odkud stáhnout HTML a jak ho rozparsovat.
- * Textové weby se čtou po řádcích (htmlToLines), Globus z dat vložených v HTML.
+ * For each source type: where to download the HTML from and how to parse it.
+ * Text sites are read line by line (htmlToLines), Globus from data embedded in the HTML.
  */
 const SOURCES: {
   [T in MenuSource['type']]: {
@@ -53,7 +53,7 @@ const SOURCES: {
 }
 
 function sourceFor(source: MenuSource) {
-  // TypeScript neumí zúžit generickou mapu podle `type`, proto přetypování.
+  // TypeScript can't narrow a generic map by `type`, hence the cast.
   const handler = SOURCES[source.type] as {
     url: (s: MenuSource) => string
     parse: (html: string) => MenuDay[]
@@ -90,7 +90,7 @@ for (const r of results) {
   )
 }
 
-// ---- Překlad názvů jídel do angličtiny (DeepL + cache) ----
+// ---- Translating dish names to English (DeepL + cache) ----
 
 const allItems = results
   .flatMap((r) => r.days)
@@ -110,7 +110,7 @@ if (!apiKey) {
     )
     console.log(`✓ překlad: ${count} nových jídel přeloženo (DeepL)`)
   } catch (error) {
-    // menu se uloží i bez překladů – web kvůli tomu nespadne
+    // the menu is saved even without translations – the site won't break because of it
     console.log(`⚠ překlad selhal: ${String(error)}`)
   }
 }

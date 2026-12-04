@@ -2,17 +2,17 @@ import { useEffect, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
 interface Props {
-  /** id nadpisu okna (pro čtečky obrazovky) */
+  /** id of the dialog heading (for screen readers) */
   labelledBy: string
   onClose: () => void
   children: ReactNode
-  /** šířka okna */
+  /** dialog width */
   className?: string
 }
 
 /**
- * Společný základ oken („Jdu sem“, „Můj profil“): ztmavené pozadí přes celou
- * stránku, okno uprostřed, zavření přes Esc nebo klik vedle, zamčený scroll.
+ * Shared base for dialogs ("Jdu sem", "Můj profil"): a dimmed backdrop over the whole
+ * page, centred dialog, closing via Esc or an outside click, locked scrolling.
  */
 export function Modal({
   labelledBy,
@@ -20,14 +20,14 @@ export function Modal({
   children,
   className = 'max-w-sm',
 }: Props) {
-  // Esc zavře okno
+  // Esc closes the dialog
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  // Stránka pod oknem se nedá posouvat; po zavření se vrátí původní stav.
+  // The page under the dialog can't scroll; the original state is restored on close.
   useEffect(() => {
     const previous = document.body.style.overflow
     document.body.style.overflow = 'hidden'
@@ -36,15 +36,15 @@ export function Modal({
     }
   }, [])
 
-  // Portal: okno se vykreslí přímo do <body>, ne do místa, odkud se otevřelo.
-  // Karta se při hoveru posouvá (transform) a `position: fixed` by se pak
-  // vztahovalo k ní, ne k oknu prohlížeče – okno by nebylo uprostřed a blikalo.
+  // Portal: the dialog renders straight into <body>, not where it was opened from.
+  // The card moves on hover (transform), and `position: fixed` would then be
+  // relative to it, not the viewport – the dialog wouldn't be centred and would flicker.
   return createPortal(
     <div
       className="fixed inset-0 z-50 grid cursor-default place-items-center bg-black/60 p-4 backdrop-blur-[2px]"
       onClick={(e) => {
-        // React události bublají i z portalu do komponent nad ním (do karty) –
-        // bez stopPropagation by klik vedle okno zavřel a karta ho hned otevřela
+        // React events bubble from the portal to the components above it (the card) –
+        // without stopPropagation an outside click would close the dialog and the card would reopen it
         e.stopPropagation()
         onClose()
       }}

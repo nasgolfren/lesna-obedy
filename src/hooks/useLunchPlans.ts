@@ -10,16 +10,16 @@ import {
   type Profile,
 } from '../lib/lunchPlans.ts'
 
-/** Za jak dlouho zkusit spadlý odběr z Firebase obnovit. */
+/** How long to wait before restarting a failed Firebase subscription. */
 const RETRY_MS = 5000
 
 export interface LunchPlans {
   status: 'loading' | 'ready' | 'error'
-  /** Všechny dnešní plány (všech podniků). */
+  /** All of today's plans (for all restaurants). */
   plans: LunchPlan[]
-  /** Můj dnešní plán, pokud nějaký mám. */
+  /** My plan for today, if I have one. */
   myPlan: LunchPlan | undefined
-  /** Můj profil (jméno + avatar); null = ještě nevyplněný. */
+  /** My profile (name + avatar); null = not filled in yet. */
   profile: Profile | null
   join: (restaurantId: string, time: string, name: string) => Promise<void>
   leave: () => Promise<void>
@@ -27,20 +27,20 @@ export interface LunchPlans {
 }
 
 /**
- * Kdo jde dnes kam na oběd + můj profil – živě z Firebase.
+ * Who's going where for lunch today + my profile – live from Firebase.
  *
- * Efekt 1 zjistí uid zařízení (anonymní přihlášení). Na uid navazují
- * efekt 2 (odběr plánů na daný den) a efekt 3 (odběr mého profilu).
- * Všechny vrací „unsubscribe“ jako cleanup, takže se odběry při změně
- * dne nebo odchodu ze stránky samy ukončí.
+ * Effect 1 gets the device uid (anonymous sign-in). Effects 2 (subscription
+ * to the day's plans) and 3 (subscription to my profile) depend on the uid.
+ * All of them return "unsubscribe" as cleanup, so the subscriptions end by
+ * themselves when the day changes or the page is left.
  */
 export function useLunchPlans(date: string): LunchPlans {
   const [uid, setUid] = useState<string | null>(null)
   const [plans, setPlans] = useState<LunchPlan[]>([])
   const [profile, setProfile] = useState<Profile | null>(null)
   const [status, setStatus] = useState<LunchPlans['status']>('loading')
-  // Firebase po chybě odběr natrvalo ukončí (např. „permission denied“,
-  // výpadek sítě). Zvýšení čísla v závislostech efektu ho založí znovu.
+  // Firebase ends a subscription for good after an error (e.g. "permission denied",
+  // a network outage). Bumping a number in the effect's deps recreates it.
   const [plansRetry, setPlansRetry] = useState(0)
   const [profileRetry, setProfileRetry] = useState(0)
 
@@ -89,7 +89,7 @@ export function useLunchPlans(date: string): LunchPlans {
 
   const myPlan = plans.find((p) => p.uid === uid)
 
-  // useCallback: funkce se nemění, dokud se nezmění to, s čím pracují
+  // useCallback: the functions stay the same until what they use changes
   const join = useCallback(
     async (restaurantId: string, time: string, name: string) => {
       if (!uid) throw new Error('Ještě nejsi přihlášený')
@@ -97,10 +97,10 @@ export function useLunchPlans(date: string): LunchPlans {
       const nameChanged = name !== profile?.name
       await Promise.all([
         savePlan(date, uid, { name, restaurantId, time, avatar }),
-        // nové nebo změněné jméno se rovnou uloží i do profilu
+        // a new or changed name is saved to the profile right away
         nameChanged && saveProfile(uid, { name, avatar }),
       ])
-      // hned ukázat, nečekat na odezvu z databáze
+      // show it right away, don't wait for the database
       if (nameChanged) setProfile({ name, avatar })
     },
     [uid, date, profile],
@@ -115,7 +115,7 @@ export function useLunchPlans(date: string): LunchPlans {
       if (!uid) throw new Error('Ještě nejsi přihlášený')
       await Promise.all([
         saveProfile(uid, next),
-        // dnešní plán ukazuje jméno a avatar – změna se projeví i u něj
+        // today's plan shows the name and avatar – update it too
         myPlan &&
           savePlan(date, uid, {
             restaurantId: myPlan.restaurantId,
@@ -123,7 +123,7 @@ export function useLunchPlans(date: string): LunchPlans {
             ...next,
           }),
       ])
-      // hned ukázat, nečekat na odezvu z databáze
+      // show it right away, don't wait for the database
       setProfile(next)
     },
     [uid, date, myPlan],

@@ -2,15 +2,15 @@ import { useEffect, useState } from 'react'
 
 type AvatarsModule = typeof import('../lib/avatars.ts')
 
-// Sdílené mezi všemi komponentami: modul se stáhne jen jednou.
+// Shared by all components: the module is downloaded only once.
 let loaded: AvatarsModule | undefined
 let loading: Promise<AvatarsModule> | undefined
 
 /**
- * Obrázek avataru, nebo null, dokud se kresby nenačtou (pak výchozí ikonka).
+ * The avatar image, or null until the drawings load (then the default icon).
  *
- * Kresby jsou velké, takže se stahují až dodatečně přes dynamický `import()`
- * – stránka s menu se zobrazí hned a avatary se doplní o chvilku později.
+ * The drawings are large, so they are loaded later via a dynamic `import()`
+ * – the menu page shows immediately and avatars appear a moment later.
  */
 export function useAvatarUri(id: string | null | undefined): string | null {
   const [, rerender] = useState(0)
@@ -25,13 +25,13 @@ export function useAvatarUri(id: string | null | undefined): string | null {
         if (active) rerender((n) => n + 1)
       },
       (error: unknown) => {
-        // např. výpadek sítě – zůstane výchozí ikonka, příště zkusit znovu
+        // e.g. a network outage – keep the default icon, try again next time
         console.error('Avatary se nepodařilo načíst:', error)
         loading = undefined
       },
     )
     return () => {
-      active = false // komponenta mezitím zmizela – nepřekreslovat
+      active = false // the component unmounted in the meantime – don't re-render
     }
   }, [id])
 

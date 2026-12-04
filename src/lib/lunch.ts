@@ -1,6 +1,6 @@
 import type { LunchPlan } from './lunchPlans.ts'
 
-/** Časy, na které se dá na oběd „přihlásit“: 11:00–13:30 po čtvrthodinách. */
+/** Times you can "sign up" for lunch: 11:00–13:30 in quarter-hour steps. */
 export const LUNCH_TIMES = Array.from({ length: 11 }, (_, i) => {
   const minutes = 11 * 60 + i * 15
   return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`
@@ -12,8 +12,8 @@ const toMinutes = (time: string) => {
 }
 
 /**
- * Předvybraný čas: nejbližší čtvrthodina aspoň 10 min od teď,
- * ale nejdřív 11:30 a nejpozději poslední nabízený čas.
+ * Preselected time: the nearest quarter hour at least 10 min from now,
+ * but no earlier than 11:30 and no later than the last offered time.
  */
 export function defaultLunchTime(now: Date): string {
   const earliest = Math.max(
@@ -25,7 +25,7 @@ export function defaultLunchTime(now: Date): string {
   )
 }
 
-/** Plány seskupené podle času, seřazené od nejdřívějšího (a jména abecedně). */
+/** Plans grouped by time, sorted from the earliest (and names alphabetically). */
 export function groupByTime(plans: LunchPlan[]): [string, LunchPlan[]][] {
   const groups = new Map<string, LunchPlan[]>()
   for (const plan of [...plans].sort((a, b) =>

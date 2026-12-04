@@ -2,14 +2,14 @@ import { decodeHTML } from 'entities'
 import { htmlToLines } from '../html.ts'
 import type { FetchText, MenuFinding } from './types.ts'
 
-/** Odkazy, které silně naznačují polední menu („POOLední“ je slovní hříčka Pool Grillu). */
+/** Links that strongly suggest a lunch menu ("POOLední" is Pool Grill's pun). */
 const STRONG_HINT = /po+ledn|denn[ií]|t[yý]denn|ob[eě]d|lunch/i
 const WEAK_HINT = /menu|j[ií]deln[ií]|nab[ií]dk|food/i
 const LUNCH_WORDS = /(po+ledn[ií]|denn[ií]|týdenn[ií]) menu|obědov/
 const WEEKDAYS = ['pondělí', 'úterý', 'středa', 'čtvrtek', 'pátek']
-/** Systémy na polední menu – když je stránka obsahuje, menu tam skoro jistě je. */
+/** Lunch menu systems – if a page embeds one, the menu is almost certainly there. */
 const MENU_WIDGETS = ['restomat', 'menicka.cz', 'pubmenu', 'lepsimenu']
-/** Platformy webů restaurací – menu mívají, ale obsah se načítá JavaScriptem. */
+/** Restaurant website platforms – they usually have a menu, but content is loaded by JavaScript. */
 const JS_PLATFORMS = ['eatbu', 'ala-gastro', 'webnode', 'wix.com']
 const MAX_PAGES = 6
 
@@ -19,11 +19,11 @@ export interface Link {
 }
 
 export interface PageAnalysis {
-  /** Čím vyšší, tím víc stránka vypadá jako polední menu (pro řazení). */
+  /** The higher, the more the page looks like a lunch menu (for sorting). */
   score: number
-  /** Čitelné menu: dny + ceny, nebo menu widget. */
+  /** Readable menu: days + prices, or a menu widget. */
   looksLikeMenu: boolean
-  /** Mluví o poledním menu, ale jídla nejdou přečíst. */
+  /** Talks about a lunch menu, but the dishes can't be read. */
   mentionsMenu: boolean
   format: string
   evidence: string
@@ -31,7 +31,7 @@ export interface PageAnalysis {
 
 const host = (url: string) => new URL(url).host.replace(/^www\./, '')
 
-/** Odkazy z HTML, převedené na absolutní URL a jen v rámci stejného webu. */
+/** Links from HTML, converted to absolute URLs and limited to the same site. */
 export function extractLinks(html: string, baseUrl: string): Link[] {
   const links: Link[] = []
   for (const match of html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
@@ -46,7 +46,7 @@ export function extractLinks(html: string, baseUrl: string): Link[] {
         .trim()
       links.push({ url: url.href, text })
     } catch {
-      // neplatná URL – přeskočit
+      // invalid URL – skip
     }
   }
   return links
@@ -59,14 +59,14 @@ export function scoreLink({ url, text }: Link): number {
   return 0
 }
 
-/** Jak moc stránka vypadá jako polední menu a v jakém je formátu. */
+/** How much a page looks like a lunch menu and what format it is in. */
 export function analyzePage(html: string): PageAnalysis {
   const lines = htmlToLines(html)
   const lower = html.toLowerCase()
   const widget = MENU_WIDGETS.find((w) => lower.includes(w))
   const platform = JS_PLATFORMS.find((p) => lower.includes(p))
 
-  // Stránka s widgetem nebo z JS platformy má málo vlastního textu, ale prázdná není.
+  // A page with a widget or from a JS platform has little text of its own, but isn't empty.
   if (lines.length < 5 && !widget && !platform) {
     return {
       score: 0,
@@ -79,11 +79,11 @@ export function analyzePage(html: string): PageAnalysis {
 
   const text = lines.join('\n').toLowerCase()
   const weekdays = WEEKDAYS.filter((day) => text.includes(day)).length
-  // „149 Kč“, „149,- Kč“ i jen „149,-“
+  // "149 Kč", "149,- Kč" and just "149,-"
   const prices = (text.match(/\d{2,3}\s*(?:,-|,?-?\s*kč)/g) ?? []).length
   const lunchWords = LUNCH_WORDS.test(text)
 
-  // Samotné ceny nestačí – to bývá ceník (třeba dortů nebo nápojů).
+  // Prices alone aren't enough – that's usually a price list (cakes or drinks).
   const looksLikeMenu =
     widget !== undefined ||
     (weekdays >= 2 && prices >= 2) ||
@@ -117,7 +117,7 @@ export function analyzePage(html: string): PageAnalysis {
   return { score, looksLikeMenu, mentionsMenu, format, evidence }
 }
 
-/** Projde web podniku a zkusí najít stránku s poledním menu. */
+/** Crawls a restaurant website and tries to find the lunch menu page. */
 export async function findLunchMenu(
   website: string,
   fetchText: FetchText,
@@ -152,11 +152,11 @@ export async function findLunchMenu(
     try {
       pages.push({ ...link, html: await fetchText(link.url) })
     } catch {
-      // nedostupná podstránka – přeskočit
+      // unreachable subpage – skip
     }
   }
 
-  // Stránka, na kterou vede odkaz „polední menu“, má přednost před obecným jídelním lístkem.
+  // A page linked as "polední menu" wins over a general menu page.
   const ranked = pages
     .map((page) => {
       const analysis = analyzePage(page.html)
