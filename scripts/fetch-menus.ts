@@ -15,6 +15,7 @@ import type {
 } from '../src/data/types.ts'
 import { htmlToLines } from './html.ts'
 import { parseGlobus } from './sources/globus.ts'
+import { parseICanteen } from './sources/icanteen.ts'
 import { parseMenuDays } from './sources/lepsimenu.ts'
 import { parseVyhlidka } from './sources/vyhlidka.ts'
 import { loadCache, saveCache, translateMissing } from './translate.ts'
@@ -49,6 +50,10 @@ const SOURCES: {
   globus: {
     url: (s) => s.url,
     parse: parseGlobus,
+  },
+  icanteen: {
+    url: (s) => s.url,
+    parse: parseICanteen,
   },
 }
 

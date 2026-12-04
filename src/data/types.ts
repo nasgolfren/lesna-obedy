@@ -7,6 +7,8 @@ export type MenuSource =
   | { type: 'vyhlidka'; url: string }
   /** Globus restaurant – the "nabídka" page of a branch on globus.cz */
   | { type: 'globus'; url: string }
+  /** Canteen running iCanteen – its public login page (…/faces/login.jsp) */
+  | { type: 'icanteen'; url: string }
 
 /** Static restaurant configuration (src/data/restaurants.ts). */
 export interface Restaurant {

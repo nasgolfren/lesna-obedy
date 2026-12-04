@@ -76,4 +76,16 @@ export const restaurants: Restaurant[] = [
       url: 'https://www.globus.cz/brno/sluzby/restaurace/nabidka',
     },
   },
+  {
+    // company canteen of S.M.K., a.s. (Královo Pole), not directly in Lesná
+    id: 'jidelna-smk',
+    name: 'Jídelna S.M.K.',
+    address: 'Křižíkova 70',
+    web: 'https://smkbrno.cz/',
+    menuUrl: 'http://obedy.smkbrno.cz/faces/login.jsp',
+    source: {
+      type: 'icanteen',
+      url: 'http://obedy.smkbrno.cz/faces/login.jsp',
+    },
+  },
 ]

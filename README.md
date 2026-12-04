@@ -50,6 +50,7 @@ flowchart LR
   web1["lepsimenu.cz"] --> menus
   web2["restaurace-brno.cz"] --> menus
   web3["globus.cz"] --> menus
+  web4["iCanteen<br/>obedy.smkbrno.cz"] --> menus
   build --> pages["GitHub Pages<br/>static site + menus.json"]
   pages --> browser["Browser"]
   browser <-->|"live (onSnapshot)"| fb["Firebase<br/>Firestore + anonymous Auth"]
